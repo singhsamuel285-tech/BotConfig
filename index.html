@@ -271,6 +271,7 @@ kbd{position:absolute;right:11px;top:50%;transform:translateY(-50%);font-size:10
 <button class="tab" type="button" data-view="verify">✅ Verify</button>
 <button class="tab" type="button" data-view="status">🟢 Bot-Status</button>
 <button class="tab" type="button" data-view="tickets">🎫 Tickets</button>
+<button class="tab" type="button" data-view="bewerbungen">📨 Bewerbungen</button>
 <button class="tab" type="button" data-view="kuendigungen">📝 Kündigungen</button>
 <button class="tab" type="button" data-view="ai-knowledge">🧠 KI-Wissen</button>
 </nav>
@@ -369,6 +370,43 @@ kbd{position:absolute;right:11px;top:50%;transform:translateY(-50%);font-size:10
  <div class="stats" id="aiKnowledgeStats"></div>
  <div id="aiKnowledgeList"></div>
 </article>
+</section>
+
+<section class="view" id="view-bewerbungen">
+ <article class="card" style="overflow:hidden">
+  <div style="padding:22px;border-radius:16px;background:linear-gradient(120deg,rgba(49,87,166,.20),rgba(190,155,83,.12));border:1px solid var(--border)">
+   <div class="row" style="align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
+    <div><div class="pill" style="display:inline-flex;margin-bottom:9px">PERSONALVERWALTUNG</div><h2 style="margin:0 0 7px">📨 Offene Bewerbungsstellen</h2><p class="note" style="margin:0;max-width:760px">Lege gezielt fest, welche aktuell unbesetzten Discord-Rollen besetzt werden sollen. Nur aktivierte Stellen erscheinen im öffentlichen Discord-Bewerbungspanel.</p></div>
+    <button class="btn" id="bewerbungReload">↻ Aktualisieren</button>
+   </div>
+  </div>
+  <div class="stats" id="bewerbungStats" style="margin-top:16px"></div>
+ </article>
+ <div class="grid2" style="grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:16px;margin-top:16px;align-items:start">
+  <article class="card">
+   <div class="card-head"><div><h2 id="bewerbungFormTitle">＋ Neue Stelle einrichten</h2><p>Wähle eine noch nicht vergebene Rolle und konfiguriere die Bewerbung.</p></div></div>
+   <form id="bewerbungVacancyForm">
+    <label class="tile" style="display:block;margin-bottom:12px"><small style="display:block;margin-bottom:8px">1 · Gesuchte Discord-Rolle</small><select id="bewerbungRole" required style="width:100%"><option value="">Freie Rollen werden geladen …</option></select><small class="note" style="display:block;margin-top:7px">Es werden nur Rollen ohne zugewiesene Mitglieder angeboten. @everyone und Bot-/Integrationsrollen sind ausgeschlossen.</small></label>
+    <label class="tile" style="display:block;margin-bottom:12px"><small style="display:block;margin-bottom:8px">2 · Anzahl der gesuchten Bewerbungen</small><input id="bewerbungLimit" type="number" min="1" max="500" value="5" required style="width:100%"><small class="note" style="display:block;margin-top:7px">Nur Bewerbungen mit Status „Offen“ zählen zum Limit. Ablehnung oder Zurückstellung gibt den Platz wieder frei.</small></label>
+    <label class="tile" style="display:block;margin-bottom:12px"><small style="display:block;margin-bottom:8px">3 · Beschreibung der Stelle</small><textarea id="bewerbungDescription" rows="3" maxlength="1000" placeholder="Beschreibe Aufgaben, Erwartungen und Voraussetzungen …" style="width:100%;resize:vertical"></textarea></label>
+    <label class="tile" style="display:block;margin-bottom:12px"><small style="display:block;margin-bottom:8px">4 · Bewerbungsfragen (eine Frage pro Zeile)</small><textarea id="bewerbungQuestions" rows="7" maxlength="6000" style="width:100%;resize:vertical" placeholder="Warum möchtest du diese Rolle übernehmen?&#10;Welche Erfahrungen bringst du mit?&#10;Wie viel Zeit kannst du investieren?"></textarea><small class="note" style="display:block;margin-top:7px">Die Fragen werden dem Bewerber einzeln per Discord-DM gestellt. Maximal 100 Fragen.</small></label>
+    <label class="row" style="gap:10px;margin:12px 0"><input id="bewerbungEnabled" type="checkbox" checked style="width:18px;height:18px"> <span><b>Stelle veröffentlichen</b><small class="note" style="display:block">Wenn deaktiviert, bleibt die Konfiguration gespeichert, ist aber nicht auswählbar.</small></span></label>
+    <div class="row" style="justify-content:space-between;gap:8px;flex-wrap:wrap"><button class="btn" type="button" id="bewerbungFormReset">Zurücksetzen</button><button class="btn primary" type="submit">Stelle speichern & Panel aktualisieren</button></div>
+   </form>
+  </article>
+  <article class="card">
+   <div class="card-head"><div><h2>📊 Stellenübersicht</h2><p>Alle eingerichteten Rollen und ihr aktueller Bewerbungsstatus.</p></div></div>
+   <div id="bewerbungVacancyList"><div class="empty">Daten werden geladen …</div></div>
+  </article>
+ </div>
+ <article class="card" style="margin-top:16px">
+  <div class="card-head"><div><h2>So läuft die Rollenbewerbung ab</h2><p>Automatischer Ablauf zwischen Website, Discord und Rollenvergabe.</p></div></div>
+  <div class="grid2" style="grid-template-columns:repeat(3,minmax(0,1fr));gap:12px">
+   <div class="tile"><b>① Stelle festlegen</b><p class="note">Du wählst auf dieser Seite eine unbesetzte Rolle und veröffentlichst sie.</p></div>
+   <div class="tile"><b>② Bewerbung erhalten</b><p class="note">Mitglieder wählen die Stelle im Discord-Panel und beantworten die individuellen Fragen.</p></div>
+   <div class="tile"><b>③ Entscheiden & vergeben</b><p class="note">Die Leitung entscheidet. Bei Annahme wird die passende Rolle vergeben und die Stelle als besetzt ausgeblendet.</p></div>
+  </div>
+ </article>
 </section>
 
 <section class="view" id="view-tickets">
@@ -501,6 +539,36 @@ async function health(){
 
 function showLogin(){$('panel').classList.remove('open');$('loginCard').style.display='';document.body.classList.add('login')}
 function showPanel(){$('loginCard').style.display='none';$('panel').classList.add('open');document.body.classList.remove('login')}
+const BEWERBUNG_GUILD_ID='1534440530723733534';
+let bewerbungRoles=[];
+let bewerbungVacancies=[];
+let editingBewerbungRole=null;
+async function loadBewerbungen(){
+ try{
+  const [roles,vacancies]=await Promise.all([api('/api/guilds/'+BEWERBUNG_GUILD_ID+'/bewerbungen/roles'),api('/api/guilds/'+BEWERBUNG_GUILD_ID+'/bewerbungen/vacancies')]);
+  bewerbungRoles=roles||[];bewerbungVacancies=vacancies||[];
+  const select=$('bewerbungRole');const old=select.value;
+  select.innerHTML='<option value="">Freie Rolle auswählen …</option>'+bewerbungRoles.map(r=>`<option value="${esc(r.id)}">${esc(r.name)}</option>`).join('');
+  if(old && bewerbungRoles.some(r=>String(r.id)===old))select.value=old;
+  renderBewerbungVacancies();
+ }catch(e){$('bewerbungVacancyList').innerHTML=emptyHtml(e.message,true);toast(e.message,true)}
+}
+function renderBewerbungVacancies(){
+ const el=$('bewerbungVacancyList');
+ const active= bewerbungVacancies.filter(v=>v.enabled&&!v.filled&&v.count<v.max_applications).length;
+ const full= bewerbungVacancies.filter(v=>v.count>=v.max_applications&&!v.filled).length;
+ const filled= bewerbungVacancies.filter(v=>v.filled).length;
+ $('bewerbungStats').innerHTML=`<div class="stat"><small>Offene Stellen</small><b>${active}</b></div><div class="stat"><small>Limit erreicht</small><b>${full}</b></div><div class="stat"><small>Besetzt</small><b>${filled}</b></div><div class="stat"><small>Konfiguriert gesamt</small><b>${bewerbungVacancies.length}</b></div>`;
+ if(!bewerbungVacancies.length){el.innerHTML=emptyHtml('Noch keine Bewerbungsstellen eingerichtet. Wähle links eine freie Discord-Rolle aus.');return}
+ el.innerHTML='<div class="list">'+bewerbungVacancies.map(v=>{const full=v.count>=v.max_applications;const status=v.filled?'Besetzt':(!v.enabled?'Deaktiviert':(full?'Limit erreicht':'Offen'));const pct=Math.min(100,Math.round(v.count/Math.max(1,v.max_applications)*100));return `<div class="item" style="align-items:flex-start;gap:12px"><div class="item-main" style="min-width:0"><b>${esc(v.role_name)}</b><small>${v.count}/${v.max_applications} offene Bewerbungen · ${v.questions} Fragen</small><div style="height:6px;border-radius:8px;background:var(--border);overflow:hidden;margin-top:9px"><div style="height:100%;width:${pct}%;background:${full?'#c58a37':'#438b68'}"></div></div><small>${v.filled?'Diese Rolle ist bereits vergeben.':(v.enabled?'Für Bewerbungen freigegeben.':'Nicht öffentlich sichtbar.')}</small></div><span class="pill ${full||v.filled||!v.enabled?'warn':''}">${status}</span><button class="btn sm" data-edit-vacancy="${esc(v.role_id)}">Ansehen</button></div>`}).join('')+'</div>';
+}
+function resetBewerbungForm(){editingBewerbungRole=null;$('bewerbungFormTitle').textContent='＋ Neue Stelle einrichten';$('bewerbungVacancyForm').reset();$('bewerbungLimit').value=5;$('bewerbungEnabled').checked=true;$('bewerbungDescription').value='';$('bewerbungQuestions').value='';$('bewerbungRole').disabled=false}
+$('bewerbungRole').addEventListener('change',()=>{const v=bewerbungVacancies.find(x=>String(x.role_id)===$('bewerbungRole').value);if(v){$('bewerbungLimit').value=v.max_applications;$('bewerbungEnabled').checked=v.enabled;$('bewerbungDescription').value=v.description||'';$('bewerbungQuestions').value=(v.question_text||'').trim();}});
+$('bewerbungVacancyForm').addEventListener('submit',async e=>{e.preventDefault();const role_id=$('bewerbungRole').value;if(!role_id){toast('Bitte eine freie Rolle auswählen.',true);return}const questions=$('bewerbungQuestions').value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);if(!questions.length){toast('Bitte mindestens eine Bewerbungsfrage eintragen.',true);return}try{await api('/api/guilds/'+BEWERBUNG_GUILD_ID+'/bewerbungen/vacancies',{method:'POST',body:JSON.stringify({role_id,max_applications:Number($('bewerbungLimit').value),enabled:$('bewerbungEnabled').checked,description:$('bewerbungDescription').value,questions})});toast('Bewerbungsstelle gespeichert. Das Discord-Panel wurde aktualisiert.');resetBewerbungForm();await loadBewerbungen()}catch(err){toast(err.message,true)}});
+$('bewerbungVacancyList').addEventListener('click',e=>{const b=e.target.closest('[data-edit-vacancy]');if(!b)return;const v=bewerbungVacancies.find(x=>String(x.role_id)===b.dataset.editVacancy);if(v){editingBewerbungRole=v.role_id;$('bewerbungRole').innerHTML=`<option value="${esc(v.role_id)}">${esc(v.role_name)}${v.filled?' · bereits vergeben':''}</option>`;$('bewerbungRole').value=v.role_id;$('bewerbungRole').disabled=true;$('bewerbungLimit').value=v.max_applications;$('bewerbungEnabled').checked=v.enabled;$('bewerbungDescription').value=v.description||'';$('bewerbungQuestions').value=v.question_text||'';$('bewerbungFormTitle').textContent='✎ Stelle bearbeiten';$('bewerbungRole').scrollIntoView({behavior:'smooth',block:'center'})}});
+$('bewerbungFormReset').addEventListener('click',()=>{resetBewerbungForm();loadBewerbungen()});
+$('bewerbungReload').addEventListener('click',loadBewerbungen);
+
 function switchView(v){
  document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.view===v));
  document.querySelectorAll('.view').forEach(x=>x.classList.toggle('active',x.id==='view-'+v));
@@ -941,6 +1009,7 @@ function switchView(v){
  if(v==='status')loadPresence();
  if(v==='verify')loadVerify();
  if(v==='tickets')loadTickets();
+ if(v==='bewerbungen')loadBewerbungen();
  if(v==='kuendigungen')loadKuendigungen();
  if(v==='ai-knowledge')loadAiKnowledge();
 }
