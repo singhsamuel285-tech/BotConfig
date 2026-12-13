@@ -271,6 +271,7 @@ kbd{position:absolute;right:11px;top:50%;transform:translateY(-50%);font-size:10
 <button class="tab" type="button" data-view="verify">✅ Verify</button>
 <button class="tab" type="button" data-view="status">🟢 Bot-Status</button>
 <button class="tab" type="button" data-view="tickets">🎫 Tickets</button>
+<button class="tab" type="button" data-view="anti-raid">🛡️ Anti-Raid</button>
 <button class="tab" type="button" data-view="bewerbungen">📨 Bewerbungen</button>
 <button class="tab" type="button" data-view="kuendigungen">📝 Kündigungen</button>
 <button class="tab" type="button" data-view="ai-knowledge">🧠 KI-Wissen</button>
@@ -324,6 +325,31 @@ kbd{position:absolute;right:11px;top:50%;transform:translateY(-50%);font-size:10
 </section>
 
 
+
+<section class="view" id="view-anti-raid">
+ <article class="card">
+  <div class="card-head"><div><h2>🛡️ Anti-Raid-Verwaltung</h2><p>Verwalte Ausnahmen bequem über Discord-Namen und Rollennamen. IDs werden automatisch im Hintergrund gespeichert.</p></div><button class="btn" id="antiRaidReload" type="button">↻ Aktualisieren</button></div>
+  <div class="tile" style="margin-bottom:14px;border-color:#315b45;background:#102019"><b>Immer ausgenommen</b><p class="note" style="margin:7px 0 0">Serverbesitzer und BotDev sind unabhängig von dieser Liste bei allen Anti-Raid-Schutzmaßnahmen ausgenommen.</p><div id="antiRaidFixedExempt" class="chips" style="margin-top:10px"><span class="chip">Serverbesitzer · Kugelfisch</span><span class="chip">BotDev · Samuel</span></div></div>
+  <div class="grid2">
+   <label class="tile" style="display:block"><b>Weitere ausgenommene Mitglieder</b><p class="note">Mitglieder nach Anzeigename auswählen. Mehrfachauswahl mit STRG.</p><select id="antiRaidMembers" multiple size="9" style="width:100%;min-height:190px"></select></label>
+   <label class="tile" style="display:block"><b>Ausgenommene Rollen</b><p class="note">Mitglieder mit diesen Rollen werden ebenfalls von Anti-Raid-Maßnahmen ausgenommen.</p><select id="antiRaidRoles" multiple size="9" style="width:100%;min-height:190px"></select></label>
+  </div>
+  <div class="tile" style="margin-top:14px"><b>Grundschutz</b><p class="note">Die folgenden Einstellungen steuern das bestehende Anti-Raid-System.</p>
+   <label style="display:flex;gap:10px;align-items:center;margin:10px 0"><input id="antiRaidEnabled" type="checkbox"> Anti-Raid aktivieren</label>
+   <label style="display:flex;gap:10px;align-items:center;margin:10px 0"><input id="antiRaidLockdown" type="checkbox"> Bei erkanntem Raid automatisch Lockdown auslösen</label>
+   <label style="display:flex;gap:10px;align-items:center;margin:10px 0"><input id="antiRaidUnknownBots" type="checkbox"> Unbekannte Bots blockieren</label>
+   <div class="grid2" style="margin-top:12px">
+    <label>Neue Accounts (Tage)<input id="antiRaidNewDays" type="number" min="0" max="365" value="3" style="width:100%"></label>
+    <label>Protokoll-Kanal<select id="antiRaidLogChannel" style="width:100%"><option value="">Kein Kanal ausgewählt</option></select></label>
+    <label>Maßnahme gegen Mitglieder<select id="antiRaidPunishmentUser" style="width:100%"><option value="strip_roles">Rollen entfernen</option><option value="ban">Bannen</option><option value="kick">Kicken</option><option value="timeout">Timeout</option></select></label>
+    <label>Maßnahme gegen Bots<select id="antiRaidPunishmentBot" style="width:100%"><option value="ban">Bannen</option><option value="kick">Kicken</option><option value="strip_roles">Rollen entfernen</option><option value="timeout">Timeout</option></select></label>
+   </div>
+  </div>
+  <div class="tile" style="margin-top:14px"><b>Erkennungsschwellen</b><p class="note">Wie viele Aktionen innerhalb welcher Zeitspanne einen Raid auslösen. Werte können je Ereignis angepasst werden.</p><div id="antiRaidLimits" class="grid2" style="margin-top:12px"></div></div>
+  <div class="row" style="justify-content:flex-end;margin-top:16px"><button class="btn primary" id="antiRaidSave" type="button">Änderungen speichern</button></div>
+  <p class="note" style="margin-top:10px">Hinweis: Die festen Ausnahmen für Serverbesitzer und BotDev können hier nicht versehentlich entfernt werden. Rollen-Ausnahmen gelten auch für neue Mitglieder, sobald sie die entsprechende Rolle besitzen.</p>
+ </article>
+</section>
 
 <section class="view" id="view-kuendigungen">
 <article class="card">
@@ -569,6 +595,26 @@ $('bewerbungVacancyForm').addEventListener('submit',async e=>{e.preventDefault()
 $('bewerbungVacancyList').addEventListener('click',e=>{const b=e.target.closest('[data-edit-vacancy]');if(!b)return;const v=bewerbungVacancies.find(x=>String(x.role_id)===b.dataset.editVacancy);if(v){editingBewerbungRole=v.role_id;$('bewerbungRole').innerHTML=`<option value="${esc(v.role_id)}">${esc(v.role_name)}${v.filled?' · bereits vergeben':''}</option>`;$('bewerbungRole').value=v.role_id;$('bewerbungRole').disabled=true;$('bewerbungLimit').value=v.max_applications;$('bewerbungEnabled').checked=v.enabled;$('bewerbungDescription').value=v.description||'';$('bewerbungQuestions').value=(bewerbungVacancies.shared_questions||v.question_text||'');$('bewerbungFormTitle').textContent='✎ Stelle bearbeiten';$('bewerbungRole').scrollIntoView({behavior:'smooth',block:'center'})}});
 $('bewerbungFormReset').addEventListener('click',()=>{resetBewerbungForm();loadBewerbungen()});
 $('bewerbungReload').addEventListener('click',loadBewerbungen);
+
+
+const ANTI_RAID_GUILD_ID='1534440530723733534';
+let antiRaidLookup={members:[],roles:[],settings:{}};
+function selectedValues(id){return [...$(id).selectedOptions].map(o=>o.value)}
+function fillMultiSelect(id,items,selected,kind){const el=$(id);el.innerHTML=items.map(x=>{const label=kind==='member'?`${x.display_name}${x.display_name!==x.name?' (@'+x.name+')':''}${x.bot?' · Bot':''}`:x.name;return `<option value="${esc(x.id)}" ${selected.includes(String(x.id))?'selected':''}>${esc(label)}</option>`}).join('')||'<option disabled>Keine Einträge gefunden</option>'}
+async function loadAntiRaid(){
+ $('antiRaidMembers').innerHTML='<option disabled>Mitglieder werden geladen …</option>';$('antiRaidRoles').innerHTML='<option disabled>Rollen werden geladen …</option>';
+ try{const d=await api('/api/guilds/'+ANTI_RAID_GUILD_ID+'/anti-raid/settings');antiRaidLookup=d;const a=d.settings||{};
+ fillMultiSelect('antiRaidMembers',d.members||[],(a.whitelist_users||[]).map(String),'member');
+ fillMultiSelect('antiRaidRoles',d.roles||[],(a.whitelist_roles||[]).map(String),'role');
+ $('antiRaidEnabled').checked=!!a.enabled;$('antiRaidLockdown').checked=!!a.lockdown_on_trigger;$('antiRaidUnknownBots').checked=!!a.block_unknown_bots;$('antiRaidNewDays').value=Number(a.new_account_days??3);
+ $('antiRaidPunishmentUser').value=a.punishment_user||'strip_roles';$('antiRaidPunishmentBot').value=a.punishment_bot||'ban';
+ const limitEntries=Object.entries(a.limits||{});$('antiRaidLimits').innerHTML=limitEntries.map(([key,v])=>`<div class="tile"><b>${esc(key.replaceAll('_',' '))}</b><div class="grid2" style="margin-top:8px"><label>Anzahl<input type="number" min="1" max="1000" data-raid-limit-count="${esc(key)}" value="${Number(v.count)||1}" style="width:100%"></label><label>Sekunden<input type="number" min="1" max="86400" data-raid-limit-seconds="${esc(key)}" value="${Number(v.seconds)||30}" style="width:100%"></label></div></div>`).join('');
+ const channels=[...(d.channels||[])];const current=String(a.log_channel_id||'');$('antiRaidLogChannel').innerHTML='<option value="">Kein Kanal ausgewählt</option>'+channels.map(c=>`<option value="${esc(c.id)}">#${esc(c.name)}</option>`).join('');$('antiRaidLogChannel').value=current;
+ $('antiRaidFixedExempt').innerHTML='<span class="chip">Serverbesitzer · Kugelfisch</span><span class="chip">BotDev · Samuel</span>';
+ }catch(e){toast(e.message,true);$('antiRaidMembers').innerHTML='<option disabled>Mitglieder konnten nicht geladen werden</option>';$('antiRaidRoles').innerHTML='<option disabled>Rollen konnten nicht geladen werden</option>'}
+}
+async function saveAntiRaid(){const limits={};document.querySelectorAll('[data-raid-limit-count]').forEach(el=>{const key=el.dataset.raidLimitCount;limits[key]={...(limits[key]||{}),count:Number(el.value||1)}});document.querySelectorAll('[data-raid-limit-seconds]').forEach(el=>{const key=el.dataset.raidLimitSeconds;limits[key]={...(limits[key]||{}),seconds:Number(el.value||30)}});const body={whitelist_users:selectedValues('antiRaidMembers'),whitelist_roles:selectedValues('antiRaidRoles'),enabled:$('antiRaidEnabled').checked,lockdown_on_trigger:$('antiRaidLockdown').checked,block_unknown_bots:$('antiRaidUnknownBots').checked,new_account_days:Number($('antiRaidNewDays').value||0),log_channel_id:$('antiRaidLogChannel').value||null,punishment_user:$('antiRaidPunishmentUser').value,punishment_bot:$('antiRaidPunishmentBot').value,limits};try{await api('/api/guilds/'+ANTI_RAID_GUILD_ID+'/anti-raid/settings',{method:'POST',body:JSON.stringify(body)});toast('Anti-Raid-Einstellungen gespeichert.');await loadAntiRaid()}catch(e){toast(e.message,true)}}
+$('antiRaidReload').addEventListener('click',loadAntiRaid);$('antiRaidSave').addEventListener('click',saveAntiRaid);
 
 function switchView(v){
  document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.view===v));
@@ -1010,6 +1056,7 @@ function switchView(v){
  if(v==='status')loadPresence();
  if(v==='verify')loadVerify();
  if(v==='tickets')loadTickets();
+ if(v==='anti-raid')loadAntiRaid();
  if(v==='bewerbungen')loadBewerbungen();
  if(v==='kuendigungen')loadKuendigungen();
  if(v==='ai-knowledge')loadAiKnowledge();
