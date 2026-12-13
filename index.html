@@ -674,7 +674,7 @@ function showTranscriptGate(message='Bitte melde dich mit dem Discord-Konto an, 
  document.body.innerHTML=`<main style="min-height:100vh;display:grid;place-items:center;padding:24px;background:#0b0d12;color:#f4f4f5;font-family:Inter,system-ui"><section style="width:min(100%,560px);padding:30px;border:1px solid #30333d;border-radius:18px;background:#17191f;text-align:center"><div style="font-size:38px">📄</div><h1>Ticket-Transkript</h1><p style="color:#b8bbc5">${esc(message)}</p><button id="transcriptLogin" style="border:0;border-radius:9px;background:#5865f2;color:white;font-weight:700;padding:14px 22px;cursor:pointer">Mit Discord anmelden</button><p style="font-size:12px;color:#858995;margin-top:18px">Nur der Ticket-Ersteller und der Bot-Entwickler erhalten Zugriff.</p></section></main>`;
  $('transcriptLogin').addEventListener('click',()=>{
   const id=transcriptTicketId();const bytes=crypto.getRandomValues(new Uint8Array(18));const nonce=Array.from(bytes,b=>b.toString(16).padStart(2,'0')).join('');
-  const st='ticket:'+id+':'+nonce;sessionStorage.setItem('eurp_transcript_oauth_state',st);
+  const st='ticket:'+id+':'+nonce;try{sessionStorage.setItem('eurp_transcript_oauth_state',st)}catch(_){}try{localStorage.setItem('eurp_transcript_oauth_state',st)}catch(_){}
   const p=new URLSearchParams({client_id:DISCORD_CLIENT_ID,response_type:'code',redirect_uri:REDIRECT_URI,scope:'identify',state:st});
   location.assign('https://discord.com/oauth2/authorize?'+p.toString());
  });
@@ -697,8 +697,7 @@ async function finishTranscriptLogin(){
   try{if(await openWithSession(state.token))return true}catch(_){}
  }
  if(!code){showTranscriptGate();return true}
- const saved=sessionStorage.getItem('eurp_transcript_oauth_state')||'';
- sessionStorage.removeItem('eurp_transcript_oauth_state');
+ let saved='';try{saved=sessionStorage.getItem('eurp_transcript_oauth_state')||''}catch(_){}try{if(!saved)saved=localStorage.getItem('eurp_transcript_oauth_state')||''}catch(_){}try{sessionStorage.removeItem('eurp_transcript_oauth_state')}catch(_){}try{localStorage.removeItem('eurp_transcript_oauth_state')}catch(_){}
  if(!saved||saved!==returned||!returned.startsWith('ticket:'+id+':')){
   showTranscriptGate('Sicherheitsprüfung fehlgeschlagen. Bitte starte die Anmeldung erneut.');
   return true;
