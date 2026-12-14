@@ -1126,7 +1126,7 @@ function renderTeamlistMembers(){
     </div>
     <label style="display:block;margin-top:9px"><small>Eigenes Profilbild (https-Link, leer = Discord-Bild)</small><input type="url" maxlength="500" data-team-avatar="${esc(member.id)}" value="${esc(p.avatar_url||'')}" placeholder="https://…" style="width:100%"></label>
     <label style="display:block;margin-top:9px"><small>Informationen über dieses Teammitglied</small><textarea data-team-info="${esc(member.id)}" maxlength="1200" rows="3" placeholder="Aufgaben, Zuständigkeiten oder eine kurze Vorstellung …" style="display:block;width:100%;resize:vertical;background:#0b1017;border:1px solid var(--line2);border-radius:10px;color:var(--text);padding:12px 13px;font:inherit">${esc(p.info||'')}</textarea></label>
-    <div class="row" style="justify-content:flex-end;margin-top:8px"><a class="btn sm" href="${API_BASE}/team/${TEAMLIST_GUILD_ID}/${encodeURIComponent(member.id)}" target="_blank" rel="noopener noreferrer">Öffentliche Detailseite öffnen ↗</a></div>
+    <div class="row" style="justify-content:flex-end;margin-top:8px"><a class="btn sm" href="${API_BASE}/api/team/${TEAMLIST_GUILD_ID}/${encodeURIComponent(member.id)}" target="_blank" rel="noopener noreferrer">Öffentliche Detailseite öffnen ↗</a></div>
    </div>
   </details>`;
  }).join('')+'</div>';
