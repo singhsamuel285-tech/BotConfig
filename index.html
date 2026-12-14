@@ -271,7 +271,6 @@ kbd{position:absolute;right:11px;top:50%;transform:translateY(-50%);font-size:10
 <button class="tab" type="button" data-view="verify">✅ Verify</button>
 <button class="tab" type="button" data-view="status">🟢 Bot-Status</button>
 <button class="tab" type="button" data-view="tickets">🎫 Tickets</button>
-<button class="tab" type="button" data-view="rollen">🎭 Rollenverwaltung</button>
 <button class="tab" type="button" data-view="anti-raid">🛡️ Anti-Raid</button>
 <button class="tab" type="button" data-view="bewerbungen">📨 Bewerbungen</button>
 <button class="tab" type="button" data-view="kuendigungen">📝 Kündigungen</button>
@@ -326,15 +325,6 @@ kbd{position:absolute;right:11px;top:50%;transform:translateY(-50%);font-size:10
 </section>
 
 
-
-<section class="view" id="view-rollen">
- <article class="card">
-  <div class="card-head"><div><h2>🎭 Zentrale Rollenverwaltung</h2><p>Lege fest, welche Discord-Rolle der Bot für welche Funktion verwendet. Änderungen werden dauerhaft gespeichert und vom Bot bei den unterstützten Abläufen verwendet.</p></div><button class="btn" id="roleSettingsReload" type="button">↻ Aktualisieren</button></div>
-  <div class="tile" style="margin-bottom:14px"><b>Wichtig</b><p class="note" style="margin:7px 0 0">Jede Einstellung gehört zu einer eigenen Funktion. Eine Änderung bei Bewerbungen ändert beispielsweise nicht automatisch die Warnrollen oder die Verifizierungsrollen. Die bisherigen Rollen bleiben als Standard hinterlegt, solange du nichts auswählst.</p></div>
-  <div id="roleSettingsGroups"><div class="empty">Rollen werden geladen …</div></div>
-  <div class="row" style="justify-content:flex-end;margin-top:16px"><button class="btn primary" id="roleSettingsSave" type="button">Rollen speichern</button></div>
- </article>
-</section>
 
 <section class="view" id="view-anti-raid">
  <article class="card">
@@ -396,6 +386,29 @@ kbd{position:absolute;right:11px;top:50%;transform:translateY(-50%);font-size:10
 </article>
 </section>
 
+<section class="view" id="view-teamliste">
+ <article class="card">
+  <div class="card-head">
+   <div><h2>👥 Teamliste verwalten</h2><p>Lege fest, welche Discord-Rollen in der Teamliste erscheinen. Für jedes Teammitglied kannst du einen Profilnamen, die angezeigte Rolle und persönliche Informationen hinterlegen.</p></div>
+   <button class="btn" id="teamlistReload" type="button">↻ Aktualisieren</button>
+  </div>
+  <div class="tile">
+   <b>1 · Sichtbare Teamrollen</b>
+   <p class="note">Nur Mitglieder mit mindestens einer ausgewählten Rolle erscheinen in der Teamliste. Mehrfachauswahl mit STRG. Die Auswahl wird auch für die Support-Team-Erkennung verwendet.</p>
+   <select id="teamlistRoles" multiple size="9" style="width:100%;min-height:190px;margin-top:12px"></select>
+  </div>
+  <div class="card-head" style="margin-top:20px">
+   <div><h2>2 · Einzelne Teamprofile</h2><p>Profilbild und Discord-Konto werden automatisch übernommen. Name, Rollenbezeichnung und Info kannst du pro Person anpassen. Im Discord-Embed erscheint hinter jedem Namen ein „Details“-Link.</p></div>
+   <span class="pill" id="teamlistCount">0 Teammitglieder</span>
+  </div>
+  <div id="teamlistMembers"><div class="empty">Teammitglieder werden geladen …</div></div>
+  <div class="row" style="justify-content:flex-end;margin-top:16px">
+   <button class="btn primary" id="teamlistSave" type="button">Änderungen speichern & Discord-Teamliste aktualisieren</button>
+  </div>
+  <p class="note">Die öffentlichen Detailseiten zeigen das Discord-Profilbild, den festgelegten Namen, die Rollenbezeichnung und deine Info. Veröffentliche dort keine privaten oder sensiblen Daten.</p>
+ </article>
+</section>
+
 <section class="view" id="view-ai-knowledge">
 <article class="card">
  <div class="card-head">
@@ -428,7 +441,7 @@ kbd{position:absolute;right:11px;top:50%;transform:translateY(-50%);font-size:10
     <label class="tile" style="display:block;margin-bottom:12px"><small style="display:block;margin-bottom:8px">4 · Zusätzliche Rolle bei Annahme (optional)</small><select id="bewerbungAcceptedRole2" style="width:100%"><option value="">Keine zusätzliche Rolle</option></select></label>
     <label class="tile" style="display:block;margin-bottom:12px"><small style="display:block;margin-bottom:8px">5 · Weitere Rolle bei Annahme (optional)</small><select id="bewerbungAcceptedRole3" style="width:100%"><option value="">Keine zusätzliche Rolle</option></select></label>
     <label class="tile" style="display:block;margin-bottom:12px"><small style="display:block;margin-bottom:8px">3 · Beschreibung der Stelle</small><textarea id="bewerbungDescription" rows="3" maxlength="1000" placeholder="Beschreibe Aufgaben, Erwartungen und Voraussetzungen …" style="width:100%;resize:vertical"></textarea></label>
-    <label class="tile" style="display:block;margin-bottom:12px"><small style="display:block;margin-bottom:8px">6 · Gemeinsame EURP-Bewerbungsfragen (gelten für ALLE Rollen)</small><textarea id="bewerbungQuestions" rows="7" maxlength="6000" style="width:100%;resize:vertical" placeholder="Warum möchtest du diese Rolle übernehmen?&#10;Welche Erfahrungen bringst du mit?&#10;Wie viel Zeit kannst du investieren?"></textarea><small class="note" style="display:block;margin-top:7px">Ein einheitlicher Fragenkatalog für jede ausgeschriebene Rolle. Änderungen werden auf alle Stellen übertragen. Maximal 100 Fragen.</small></label>
+    <label class="tile" style="display:block;margin-bottom:12px"><small style="display:block;margin-bottom:8px">6 · Bewerbungsfragen für diese Rolle (frei anpassbare Vorlage)</small><textarea id="bewerbungQuestions" rows="7" maxlength="6000" style="width:100%;resize:vertical" placeholder="Fragen für diese Stelle – jede Zeile ist eine eigene Frage."></textarea><small class="note" style="display:block;margin-top:7px">Die Vorschläge sind nur eine Vorlage. Du kannst Fragen ändern, löschen, ergänzen oder alle entfernen. Jede Stelle hat ihren eigenen Fragenkatalog. Maximal 100 Fragen; auch 0 Fragen sind erlaubt.</small><button class="btn sm" type="button" id="bewerbungQuestionsReset" style="margin-top:9px">↺ Fragen-Vorlage wiederherstellen</button></label>
     <label class="row" style="gap:10px;margin:12px 0"><input id="bewerbungEnabled" type="checkbox" checked style="width:18px;height:18px"> <span><b>Stelle veröffentlichen</b><small class="note" style="display:block">Wenn deaktiviert, bleibt die Konfiguration gespeichert, ist aber nicht auswählbar.</small></span></label>
     <div class="row" style="justify-content:space-between;gap:8px;flex-wrap:wrap"><button class="btn" type="button" id="bewerbungFormReset">Zurücksetzen</button><button class="btn primary" type="submit">Stelle speichern & Panel aktualisieren</button></div>
    </form>
@@ -581,16 +594,22 @@ function showPanel(){$('loginCard').style.display='none';$('panel').classList.ad
 const BEWERBUNG_GUILD_ID='1534440530723733534';
 let bewerbungRoles=[];
 let bewerbungVacancies=[];
-let bewerbungSharedQuestions=[];
+let bewerbungQuestionTemplates=[];
 let editingBewerbungRole=null;
+function getBewerbungQuestionLines(){return $('bewerbungQuestions').value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean)}
+function setBewerbungQuestionLines(lines){$('bewerbungQuestions').value=(Array.isArray(lines)?lines:[]).join('\n')}
+function resetBewerbungQuestionTemplate(){setBewerbungQuestionLines(bewerbungQuestionTemplates);toast('Fragen-Vorlage wurde wiederhergestellt. Noch nicht gespeichert.')}
 async function loadBewerbungen(){
  try{
   const [roles,vacancies]=await Promise.all([api('/api/guilds/'+BEWERBUNG_GUILD_ID+'/bewerbungen/roles'),api('/api/guilds/'+BEWERBUNG_GUILD_ID+'/bewerbungen/vacancies')]);
-  bewerbungRoles=roles||[];bewerbungVacancies=(vacancies&&vacancies.vacancies)||[];bewerbungSharedQuestions=(vacancies&&Array.isArray(vacancies.shared_questions))?vacancies.shared_questions:[];
-  if(bewerbungSharedQuestions.length){$('bewerbungQuestions').value=bewerbungSharedQuestions.join('\n')}
+  bewerbungRoles=roles||[];bewerbungVacancies=(vacancies&&vacancies.vacancies)||[];bewerbungQuestionTemplates=(vacancies&&Array.isArray(vacancies.question_templates))?vacancies.question_templates:((vacancies&&Array.isArray(vacancies.shared_questions))?vacancies.shared_questions:[]);
   const select=$('bewerbungRole');const old=select.value;
   select.innerHTML='<option value="">Discord-Rolle auswählen …</option>'+bewerbungRoles.map(r=>`<option value="${esc(r.id)}">${esc(r.name)}</option>`).join('');
-  if(old && bewerbungRoles.some(r=>String(r.id)===old))select.value=old;
+  if(old && bewerbungRoles.some(r=>String(r.id)===old)){
+   select.value=old;
+   const current=bewerbungVacancies.find(x=>String(x.role_id)===old);
+   if(current){$('bewerbungQuestions').value=current.question_text||'';}
+  } else if(!editingBewerbungRole){setBewerbungQuestionLines(bewerbungQuestionTemplates)}
   const roleOptions='<option value="">Keine zusätzliche Rolle</option>'+bewerbungRoles.map(r=>`<option value="${esc(r.id)}">${esc(r.name)}</option>`).join('');
   $('bewerbungAcceptedRole1').innerHTML=roleOptions;
   $('bewerbungAcceptedRole2').innerHTML=roleOptions;
@@ -605,31 +624,72 @@ function renderBewerbungVacancies(){
  const filled= bewerbungVacancies.filter(v=>v.filled).length;
  $('bewerbungStats').innerHTML=`<div class="stat"><small>Offene Stellen</small><b>${active}</b></div><div class="stat"><small>Limit erreicht</small><b>${full}</b></div><div class="stat"><small>Angenommen / geschlossen</small><b>${filled}</b></div><div class="stat"><small>Konfiguriert gesamt</small><b>${bewerbungVacancies.length}</b></div>`;
  if(!bewerbungVacancies.length){el.innerHTML=emptyHtml('Noch keine Bewerbungsstellen eingerichtet. Wähle eine Discord-Rolle aus. Auch Rollen mit vorhandenen Mitgliedern sind erlaubt.');return}
- el.innerHTML='<div class="list">'+bewerbungVacancies.map(v=>{const full=v.count>=v.max_applications;const status=v.filled?'Durch Annahme geschlossen':(!v.enabled?'Deaktiviert':(full?'Limit erreicht':'Offen'));const pct=Math.min(100,Math.round(v.count/Math.max(1,v.max_applications)*100));return `<div class="item" style="align-items:flex-start;gap:12px"><div class="item-main" style="min-width:0"><b>${esc(v.role_name)}</b><small>${v.count}/${v.max_applications} belegte Plätze (offen + angenommen) · ${v.questions} Fragen</small><div style="height:6px;border-radius:8px;background:var(--border);overflow:hidden;margin-top:9px"><div style="height:100%;width:${pct}%;background:${full?'#c58a37':'#438b68'}"></div></div><small>${v.filled?'Nach angenommener Bewerbung geschlossen.':(v.member_count>0?'Die Rolle hat bereits Mitglieder; die Ausschreibung bleibt trotzdem manuell steuerbar.':(v.enabled?'Für Bewerbungen freigegeben.':'Nicht öffentlich sichtbar.'))}</small></div><span class="pill ${full||v.filled||!v.enabled?'warn':''}">${status}</span><button class="btn sm" data-edit-vacancy="${esc(v.role_id)}">Ansehen</button></div>`}).join('')+'</div>';
+ el.innerHTML='<div class="list">'+bewerbungVacancies.map(v=>{const full=v.count>=v.max_applications;const status=v.filled?'Durch Annahme geschlossen':(!v.enabled?'Deaktiviert':(full?'Limit erreicht':'Offen'));const pct=Math.min(100,Math.round(v.count/Math.max(1,v.max_applications)*100));return `<div class="item" style="align-items:flex-start;gap:12px"><div class="item-main" style="min-width:0"><b>${esc(v.role_name)}</b><small>${v.count}/${v.max_applications} belegte Plätze (offen + angenommen) · ${v.questions} Fragen</small><div style="height:6px;border-radius:8px;background:var(--border);overflow:hidden;margin-top:9px"><div style="height:100%;width:${pct}%;background:${full?'#c58a37':'#438b68'}"></div></div><small>${v.filled?'Nach angenommener Bewerbung geschlossen.':(v.member_count>0?'Die Rolle hat bereits Mitglieder; die Ausschreibung bleibt trotzdem manuell steuerbar.':(v.enabled?'Für Bewerbungen freigegeben.':'Nicht öffentlich sichtbar.'))}</small></div><span class="pill ${full||v.filled||!v.enabled?'warn':''}">${status}</span><button class="btn sm" data-edit-vacancy="${esc(v.role_id)}">Bearbeiten</button></div>`}).join('')+'</div>';
 }
-function resetBewerbungForm(){editingBewerbungRole=null;$('bewerbungFormTitle').textContent='＋ Neue Stelle einrichten';$('bewerbungVacancyForm').reset();$('bewerbungLimit').value=5;$('bewerbungEnabled').checked=true;$('bewerbungDescription').value='';$('bewerbungRole').disabled=false;$('bewerbungAcceptedRole1').value='';$('bewerbungAcceptedRole2').value='';$('bewerbungAcceptedRole3').value=''}
-$('bewerbungRole').addEventListener('change',()=>{const v=bewerbungVacancies.find(x=>String(x.role_id)===$('bewerbungRole').value);if(v){$('bewerbungLimit').value=v.max_applications;$('bewerbungEnabled').checked=v.enabled;$('bewerbungDescription').value=v.description||'';$('bewerbungQuestions').value=bewerbungSharedQuestions.join('\n');$('bewerbungAcceptedRole1').value=v.accepted_role_id||v.role_id;$('bewerbungAcceptedRole2').value=v.accepted_role_2_id||'';$('bewerbungAcceptedRole3').value=v.accepted_role_3_id||'';}});
-$('bewerbungVacancyForm').addEventListener('submit',async e=>{e.preventDefault();const role_id=$('bewerbungRole').value;if(!role_id){toast('Bitte eine Discord-Rolle auswählen.',true);return}const questions=$('bewerbungQuestions').value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);if(questions.length!==18){toast('Der gemeinsame EURP-Fragenkatalog muss genau 18 Fragen enthalten.',true);return}try{await api('/api/guilds/'+BEWERBUNG_GUILD_ID+'/bewerbungen/vacancies',{method:'POST',body:JSON.stringify({role_id,max_applications:Number($('bewerbungLimit').value),enabled:$('bewerbungEnabled').checked,description:$('bewerbungDescription').value,questions,accepted_role_id:$('bewerbungAcceptedRole1').value||role_id,accepted_role_2_id:$('bewerbungAcceptedRole2').value,accepted_role_3_id:$('bewerbungAcceptedRole3').value})});toast('Bewerbungsstelle, Rollenvergabe und gemeinsamer Fragenkatalog gespeichert.');await loadBewerbungen()}catch(err){toast(err.message,true)}});
-$('bewerbungVacancyList').addEventListener('click',e=>{const b=e.target.closest('[data-edit-vacancy]');if(!b)return;const v=bewerbungVacancies.find(x=>String(x.role_id)===b.dataset.editVacancy);if(v){editingBewerbungRole=v.role_id;$('bewerbungRole').innerHTML=`<option value="${esc(v.role_id)}">${esc(v.role_name)}</option>`;$('bewerbungRole').value=v.role_id;$('bewerbungRole').disabled=true;$('bewerbungLimit').value=v.max_applications;$('bewerbungEnabled').checked=v.enabled;$('bewerbungDescription').value=v.description||'';$('bewerbungQuestions').value=bewerbungSharedQuestions.join('\n');$('bewerbungAcceptedRole1').value=v.accepted_role_id||v.role_id;$('bewerbungAcceptedRole2').value=v.accepted_role_2_id||'';$('bewerbungAcceptedRole3').value=v.accepted_role_3_id||'';$('bewerbungFormTitle').textContent='✎ Stelle bearbeiten';$('bewerbungRole').scrollIntoView({behavior:'smooth',block:'center'})}});
+function resetBewerbungForm(){editingBewerbungRole=null;$('bewerbungFormTitle').textContent='＋ Neue Stelle einrichten';$('bewerbungVacancyForm').reset();$('bewerbungLimit').value=5;$('bewerbungEnabled').checked=true;$('bewerbungDescription').value='';$('bewerbungRole').disabled=false;$('bewerbungAcceptedRole1').value='';$('bewerbungAcceptedRole2').value='';$('bewerbungAcceptedRole3').value='';setBewerbungQuestionLines(bewerbungQuestionTemplates)}
+$('bewerbungRole').addEventListener('change',()=>{const v=bewerbungVacancies.find(x=>String(x.role_id)===$('bewerbungRole').value);if(v){$('bewerbungLimit').value=v.max_applications;$('bewerbungEnabled').checked=v.enabled;$('bewerbungDescription').value=v.description||'';$('bewerbungQuestions').value=v.question_text||'';$('bewerbungAcceptedRole1').value=v.accepted_role_id||v.role_id;$('bewerbungAcceptedRole2').value=v.accepted_role_2_id||'';$('bewerbungAcceptedRole3').value=v.accepted_role_3_id||'';}else{setBewerbungQuestionLines(bewerbungQuestionTemplates);$('bewerbungAcceptedRole1').value=$('bewerbungRole').value||'';$('bewerbungAcceptedRole2').value='';$('bewerbungAcceptedRole3').value='';}});
+$('bewerbungVacancyForm').addEventListener('submit',async e=>{e.preventDefault();const role_id=$('bewerbungRole').value;if(!role_id){toast('Bitte eine Discord-Rolle auswählen.',true);return}const questions=getBewerbungQuestionLines();if(questions.length>100){toast('Maximal 100 Fragen pro Stelle erlaubt.',true);return}try{await api('/api/guilds/'+BEWERBUNG_GUILD_ID+'/bewerbungen/vacancies',{method:'POST',body:JSON.stringify({role_id,max_applications:Number($('bewerbungLimit').value),enabled:$('bewerbungEnabled').checked,description:$('bewerbungDescription').value,questions,accepted_role_id:$('bewerbungAcceptedRole1').value||role_id,accepted_role_2_id:$('bewerbungAcceptedRole2').value,accepted_role_3_id:$('bewerbungAcceptedRole3').value})});toast('Bewerbungsstelle und eigener Fragenkatalog gespeichert.');await loadBewerbungen();const saved=bewerbungVacancies.find(x=>String(x.role_id)===String(role_id));if(saved){$('bewerbungRole').value=String(role_id);$('bewerbungQuestions').value=saved.question_text||''}}catch(err){toast(err.message,true)}});
+$('bewerbungVacancyList').addEventListener('click',e=>{const b=e.target.closest('[data-edit-vacancy]');if(!b)return;const v=bewerbungVacancies.find(x=>String(x.role_id)===b.dataset.editVacancy);if(v){editingBewerbungRole=v.role_id;$('bewerbungRole').innerHTML=`<option value="${esc(v.role_id)}">${esc(v.role_name)}</option>`;$('bewerbungRole').value=v.role_id;$('bewerbungRole').disabled=true;$('bewerbungLimit').value=v.max_applications;$('bewerbungEnabled').checked=v.enabled;$('bewerbungDescription').value=v.description||'';$('bewerbungQuestions').value=v.question_text||'';$('bewerbungAcceptedRole1').value=v.accepted_role_id||v.role_id;$('bewerbungAcceptedRole2').value=v.accepted_role_2_id||'';$('bewerbungAcceptedRole3').value=v.accepted_role_3_id||'';$('bewerbungFormTitle').textContent='✎ Stelle bearbeiten';$('bewerbungRole').scrollIntoView({behavior:'smooth',block:'center'})}});
+$('bewerbungQuestionsReset').addEventListener('click',resetBewerbungQuestionTemplate);
 $('bewerbungFormReset').addEventListener('click',()=>{resetBewerbungForm();loadBewerbungen()});
 $('bewerbungReload').addEventListener('click',loadBewerbungen);
 
-
-const ROLE_SETTINGS_GUILD_ID='1534440530723733534';
-let roleSettingsData={roles:[],settings:{},slots:[]};
-async function loadRoleSettings(){
+const TEAMLIST_GUILD_ID='1534440530723733534';
+let teamlistData={roles:[],selected_role_ids:[],members:[]};
+function teamlistSelectedRoles(){return [...$('teamlistRoles').selectedOptions].map(option=>option.value)}
+function renderTeamlistMembers(){
+ const members=teamlistData.members||[];
+ $('teamlistCount').textContent=members.length+' Teammitglieder';
+ if(!members.length){$('teamlistMembers').innerHTML=emptyHtml('Keine Mitglieder in den ausgewählten Rollen gefunden. Wähle oben mindestens eine Rolle aus und lade die Liste erneut.');return}
+ $('teamlistMembers').innerHTML='<div class="list">'+members.map(member=>{
+  const p=member.profile||{};
+  const avatar=member.avatar_url?`<img src="${esc(member.avatar_url)}" alt="" loading="lazy" referrerpolicy="no-referrer">`:esc((member.display_name||'?').slice(0,1));
+  return `<article class="tile" style="display:grid;grid-template-columns:58px minmax(0,1fr);gap:13px;margin-bottom:9px">
+   <div class="av" style="width:56px;height:56px;border-radius:50%">${avatar}</div>
+   <div style="min-width:0">
+    <b>${esc(member.display_name||member.username)}</b><small class="note" style="display:block;margin:4px 0 10px">Discord-Rolle: ${esc(member.role_name)} · ID ${esc(member.id)}</small>
+    <div class="grid2" style="grid-template-columns:repeat(2,minmax(0,1fr));gap:9px">
+     <label><small>Profilname</small><input type="text" maxlength="80" data-team-name="${esc(member.id)}" value="${esc(p.name||'')}" placeholder="${esc(member.display_name||member.username)}" style="width:100%"></label>
+     <label><small>Rollenbezeichnung im Profil</small><input type="text" maxlength="80" data-team-role="${esc(member.id)}" value="${esc(p.role_label||'')}" placeholder="${esc(member.role_name)}" style="width:100%"></label>
+    </div>
+    <label style="display:block;margin-top:9px"><small>Informationen über dieses Teammitglied</small><textarea data-team-info="${esc(member.id)}" maxlength="1200" rows="3" placeholder="Aufgaben, Zuständigkeiten oder eine kurze Vorstellung …" style="display:block;width:100%;resize:vertical;background:#0b1017;border:1px solid var(--line2);border-radius:10px;color:var(--text);padding:12px 13px;font:inherit">${esc(p.info||'')}</textarea></label>
+    <div class="row" style="justify-content:flex-end;margin-top:8px"><a class="btn sm" href="${API_BASE}/team/${TEAMLIST_GUILD_ID}/${encodeURIComponent(member.id)}" target="_blank" rel="noopener noreferrer">Öffentliche Detailseite öffnen ↗</a></div>
+   </div>
+  </article>`;
+ }).join('')+'</div>';
+}
+async function loadTeamliste(){
+ $('teamlistMembers').innerHTML=loadingHtml();
+ $('teamlistRoles').innerHTML='<option disabled>Discord-Rollen werden geladen …</option>';
  try{
-  roleSettingsData=await api('/api/guilds/'+ROLE_SETTINGS_GUILD_ID+'/role-settings');
-  const groups={};(roleSettingsData.slots||[]).forEach(slot=>(groups[slot.category]??=[]).push(slot));
-  $('roleSettingsGroups').innerHTML=Object.entries(groups).map(([category,slots])=>`<div class="tile" style="margin:12px 0"><h3 style="margin:0 0 12px">${esc(category)}</h3><div class="grid2">${slots.map(slot=>{const current=String(roleSettingsData.settings?.[slot.key]??'');return `<label>${esc(slot.label)}<select data-role-setting="${esc(slot.key)}" style="width:100%;margin-top:6px"><option value="">Bisherige Standardrolle verwenden</option>${(roleSettingsData.roles||[]).map(r=>`<option value="${esc(r.id)}" ${String(r.id)===current?'selected':''}>${esc(r.name)}</option>`).join('')}</select></label>`}).join('')}</div></div>`).join('')||'<div class="empty">Keine Rollen-Einstellungen verfügbar.</div>';
- }catch(e){$('roleSettingsGroups').innerHTML=emptyHtml(e.message,true);toast(e.message,true)}
+  teamlistData=await api('/api/guilds/'+TEAMLIST_GUILD_ID+'/teamliste');
+  const selected=new Set((teamlistData.selected_role_ids||[]).map(String));
+  $('teamlistRoles').innerHTML=(teamlistData.roles||[]).map(role=>`<option value="${esc(role.id)}"${selected.has(String(role.id))?' selected':''}>${esc(role.name)}</option>`).join('')||'<option disabled>Keine Rollen gefunden</option>';
+  renderTeamlistMembers();
+ }catch(error){
+  $('teamlistMembers').innerHTML=emptyHtml(error.message,true);
+  $('teamlistRoles').innerHTML='<option disabled>Rollen konnten nicht geladen werden</option>';
+  toast(error.message,true);
+ }
 }
-async function saveRoleSettings(){
- const roles={};document.querySelectorAll('[data-role-setting]').forEach(el=>{roles[el.dataset.roleSetting]=el.value||null});
- try{await api('/api/guilds/'+ROLE_SETTINGS_GUILD_ID+'/role-settings',{method:'POST',body:JSON.stringify({roles})});toast('Rollen-Zuordnungen gespeichert.');await loadRoleSettings()}catch(e){toast(e.message,true)}
+async function saveTeamliste(){
+ const profiles={};
+ document.querySelectorAll('[data-team-name]').forEach(input=>{
+  const id=input.dataset.teamName;
+  profiles[id]={
+   name:input.value,
+   role_label:document.querySelector(`[data-team-role="${id}"]`)?.value||'',
+   info:document.querySelector(`[data-team-info="${id}"]`)?.value||''
+  };
+ });
+ const button=$('teamlistSave');button.disabled=true;
+ try{
+  await api('/api/guilds/'+TEAMLIST_GUILD_ID+'/teamliste',{method:'POST',body:JSON.stringify({role_ids:teamlistSelectedRoles(),profiles})});
+  toast('Teamliste gespeichert und Discord-Nachricht aktualisiert.');
+  await loadTeamliste();
+ }catch(error){toast(error.message,true)}
+ finally{button.disabled=false}
 }
-$('roleSettingsReload').addEventListener('click',loadRoleSettings);$('roleSettingsSave').addEventListener('click',saveRoleSettings);
-
 const ANTI_RAID_GUILD_ID='1534440530723733534';
 let antiRaidLookup={members:[],roles:[],settings:{}};
 function selectedValues(id){return [...$(id).selectedOptions].map(o=>o.value)}
@@ -1088,15 +1148,16 @@ function switchView(v){
  if(v==='overview')loadOverview();
  if(v==='status')loadPresence();
  if(v==='verify')loadVerify();
- if(v==='rollen')loadRoleSettings();
  if(v==='tickets')loadTickets();
  if(v==='anti-raid')loadAntiRaid();
  if(v==='bewerbungen')loadBewerbungen();
+ if(v==='teamliste')loadTeamliste();
  if(v==='kuendigungen')loadKuendigungen();
  if(v==='ai-knowledge')loadAiKnowledge();
 }
 
 $('kuendigungReload').addEventListener('click',loadKuendigungen);
+$('teamlistReload').addEventListener('click',loadTeamliste);$('teamlistSave').addEventListener('click',saveTeamliste);
 $('kuendigungForm').addEventListener('submit',submitKuendigung);
 $('authBtn').addEventListener('click',startDiscordLogin);
 $('logoutBtn').addEventListener('click',()=>logout());
