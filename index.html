@@ -474,7 +474,7 @@ kbd{position:absolute;right:11px;top:50%;transform:translateY(-50%);font-size:10
    <div class="card-head"><div><h2 id="bewerbungFormTitle">＋ Neue Stelle einrichten</h2><p>Wähle eine noch nicht vergebene Rolle und konfiguriere die Bewerbung.</p></div></div>
    <form id="bewerbungVacancyForm">
     <label class="tile" style="display:block;margin-bottom:12px"><small style="display:block;margin-bottom:8px">1 · Gesuchte Discord-Rolle</small><select id="bewerbungRole" required style="width:100%"><option value="">Freie Rollen werden geladen …</option></select><small class="note" style="display:block;margin-top:7px">Es werden nur Rollen ohne zugewiesene Mitglieder angeboten. @everyone und Bot-/Integrationsrollen sind ausgeschlossen.</small></label>
-    <label class="tile" style="display:block;margin-bottom:12px"><small style="display:block;margin-bottom:8px">2 · Anzahl der gesuchten Bewerbungen</small><input id="bewerbungLimit" type="number" min="1" max="500" value="5" required style="width:100%"><small class="note" style="display:block;margin-top:7px">Offene und angenommene Bewerbungen belegen einen Platz. Ablehnung oder Zurückstellung gibt ihn wieder frei.</small></label>
+    <label class="tile" style="display:block;margin-bottom:12px"><small style="display:block;margin-bottom:8px">2 · Anzahl der gesuchten Bewerbungen</small><input id="bewerbungLimit" type="number" min="1" max="500" value="5" required style="width:100%"><small class="note" style="display:block;margin-top:7px">Offene und angenommene Bewerbungen belegen einen Platz. Ablehnung, Zurückstellung oder Austritt aus dem Team gibt ihn wieder frei.</small></label>
     <label class="tile" style="display:block;margin-bottom:12px"><small style="display:block;margin-bottom:8px">3 · Rolle bei Annahme (1. Rolle)</small><select id="bewerbungAcceptedRole1" style="width:100%"></select><small class="note">Standardmäßig wird die ausgeschriebene Rolle vergeben.</small></label>
     <label class="tile" style="display:block;margin-bottom:12px"><small style="display:block;margin-bottom:8px">4 · Zusätzliche Rolle bei Annahme (optional)</small><select id="bewerbungAcceptedRole2" style="width:100%"><option value="">Keine zusätzliche Rolle</option></select></label>
     <label class="tile" style="display:block;margin-bottom:12px"><small style="display:block;margin-bottom:8px">5 · Weitere Rolle bei Annahme (optional)</small><select id="bewerbungAcceptedRole3" style="width:100%"><option value="">Keine zusätzliche Rolle</option></select></label>
@@ -486,11 +486,37 @@ kbd{position:absolute;right:11px;top:50%;transform:translateY(-50%);font-size:10
   </article>
  </div>
  <article class="card" style="margin-top:16px">
+  <div class="card-head"><div><h2>⚙️ Ablauf & Einstellungen</h2><p>Bewerbungsgespräch (2 Phasen), Warteliste und Bewerbungssperre. Alles wirkt sofort.</p></div><button class="btn" type="button" id="bewEinstRollen">＋ Rollen automatisch erstellen</button></div>
+  <form id="bewEinstForm">
+   <div class="grid2" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:12px">
+    <div class="tile"><b>① Bewerbungsgespräch (Phase 2)</b>
+     <label class="row" style="gap:10px;margin:10px 0"><input id="bewEGespraechAktiv" type="checkbox" style="width:18px;height:18px"><span>Zwei Phasen aktiv<small class="note" style="display:block">Annahme gibt zuerst die Rolle „Gespräch ausstehend“. Die annehmende Person bekommt eine DM mit Bestanden / Nicht bestanden.</small></span></label>
+     <small style="display:block;margin-bottom:6px">Rolle „Gespräch ausstehend“</small><select id="bewEGespraechRolle" style="width:100%"></select>
+     <small style="display:block;margin:10px 0 6px">Name (falls der Bot die Rolle neu erstellt)</small><input id="bewEGespraechName" maxlength="100" style="width:100%"></div>
+    <div class="tile"><b>② Warteliste</b>
+     <label class="row" style="gap:10px;margin:10px 0"><input id="bewEWarteAktiv" type="checkbox" style="width:18px;height:18px"><span>Warteliste aktiv<small class="note" style="display:block">Ist die Stelle voll, kann man sich vormerken. Wird ein Platz frei, schreibt der Bot per DM.</small></span></label>
+     <small style="display:block;margin-bottom:6px">Platz reservieren für (Stunden)</small><input id="bewEWarteStunden" type="number" min="1" max="168" style="width:100%">
+     <label class="row" style="gap:10px;margin:12px 0 0"><input id="bewEAustritt" type="checkbox" style="width:18px;height:18px"><span>Team-Austritt automatisch erkennen<small class="note" style="display:block">Verliert jemand seine Teamrolle oder verlässt den Server, wird sein Platz frei.</small></span></label></div>
+    <div class="tile"><b>③ Bewerbungssperre</b>
+     <small style="display:block;margin:10px 0 6px">Dauer (Tage)</small><input id="bewESperreTage" type="number" min="1" max="365" style="width:100%">
+     <label class="row" style="gap:10px;margin:10px 0"><input id="bewESperreAblehnung" type="checkbox" style="width:18px;height:18px"><span>Sperre bei sofortiger Ablehnung</span></label>
+     <label class="row" style="gap:10px;margin:10px 0"><input id="bewESperreGespraech" type="checkbox" style="width:18px;height:18px"><span>Sperre bei nicht bestandenem Gespräch</span></label>
+     <small style="display:block;margin-bottom:6px">Sperr-Rolle</small><select id="bewESperreRolle" style="width:100%"></select>
+     <small style="display:block;margin:10px 0 6px">Name (falls der Bot die Rolle neu erstellt)</small><input id="bewESperreName" maxlength="100" style="width:100%"></div>
+   </div>
+   <div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn primary" type="submit">Einstellungen speichern</button></div>
+  </form>
+  <div class="grid2" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:12px;margin-top:14px">
+   <div class="tile"><b>📋 Wartelisten</b><div id="bewEWarteliste" style="margin-top:8px"></div></div>
+   <div class="tile"><b>🚫 Aktive Sperren</b><div id="bewESperren" style="margin-top:8px"></div></div>
+  </div>
+ </article>
+ <article class="card" style="margin-top:16px">
   <div class="card-head"><div><h2>So läuft die Rollenbewerbung ab</h2><p>Automatischer Ablauf zwischen Website, Discord und Rollenvergabe.</p></div></div>
   <div class="grid2" style="grid-template-columns:repeat(3,minmax(0,1fr));gap:12px">
    <div class="tile"><b>① Stelle festlegen</b><p class="note">Du wählst jede normale Discord-Rolle aus – auch wenn bereits Mitglieder diese Rolle haben – und schaltest die Ausschreibung selbst frei.</p></div>
    <div class="tile"><b>② Bewerbung erhalten</b><p class="note">Mitglieder wählen die Stelle im Discord-Panel und beantworten die individuellen Fragen.</p></div>
-   <div class="tile"><b>③ Entscheiden & vergeben</b><p class="note">Die Leitung entscheidet. Bei Annahme wird die passende Rolle vergeben und die Stelle als besetzt ausgeblendet.</p></div>
+   <div class="tile"><b>③ Entscheiden & vergeben</b><p class="note">Annahme gibt zuerst „Gespräch ausstehend“. Nach dem Gespräch entscheidet die annehmende Person per DM-Button: Bestanden = Rolle, Nicht bestanden = Sperre. Ist die Stelle voll, gibt es eine Warteliste.</p></div>
   </div>
  </article>
 </section>
@@ -649,6 +675,7 @@ async function loadBewerbungen(){
   $('bewerbungAcceptedRole2').innerHTML=roleOptions;
   $('bewerbungAcceptedRole3').innerHTML=roleOptions;
   renderBewerbungVacancies();
+  loadBewerbungEinstellungen();
  }catch(e){$('bewerbungVacancyList').innerHTML=emptyHtml(e.message,true);toast(e.message,true)}
 }
 function renderBewerbungVacancies(){
@@ -670,6 +697,29 @@ $('bewerbungVacancyList').addEventListener('click',async e=>{const b=e.target.cl
 $('bewerbungQuestionsReset').addEventListener('click',resetBewerbungQuestionTemplate);
 $('bewerbungFormReset').addEventListener('click',()=>{resetBewerbungForm();loadBewerbungen()});
 $('bewerbungReload').addEventListener('click',loadBewerbungen);
+let bewEinst=null;
+function bewRollenOptionen(selected){return '<option value="">Automatisch erstellen / Standard</option>'+bewerbungRoles.map(r=>`<option value="${esc(r.id)}"${String(r.id)===String(selected)?' selected':''}>${esc(r.name)}</option>`).join('')}
+function bewDatum(ts){return ts?new Date(ts*1000).toLocaleString('de-DE',{dateStyle:'short',timeStyle:'short'}):'-'}
+function renderBewerbungEinstellungen(d){
+ bewEinst=d;const e=d.einstellungen||{};
+ $('bewEGespraechAktiv').checked=!!e.gespraech_aktiv;$('bewEGespraechRolle').innerHTML=bewRollenOptionen(e.gespraech_role_id);$('bewEGespraechName').value=e.gespraech_role_name||'';
+ $('bewEWarteAktiv').checked=!!e.warteliste_aktiv;$('bewEWarteStunden').value=e.warteliste_reservierung_stunden;$('bewEAustritt').checked=!!e.team_austritt_erkennen;
+ $('bewESperreTage').value=e.sperre_tage;$('bewESperreAblehnung').checked=!!e.sperre_bei_ablehnung;$('bewESperreGespraech').checked=!!e.sperre_bei_nicht_bestanden;
+ $('bewESperreRolle').innerHTML=bewRollenOptionen(e.sperre_role_id);$('bewESperreName').value=e.sperre_role_name||'';
+ const wl=d.warteliste||[];
+ $('bewEWarteliste').innerHTML=wl.length?wl.map(w=>`<div style="margin-bottom:8px"><b>${esc(w.role_name)}</b>${w.eintraege.map((x,i)=>`<div class="note">${i+1}. ${esc(x.name)} · seit ${bewDatum(x.since)}${x.notified_at?' · 🔔 benachrichtigt':''}</div>`).join('')}</div>`).join(''):'<div class="note">Niemand wartet.</div>';
+ const sp=d.sperren||[];
+ $('bewESperren').innerHTML=sp.length?sp.map(x=>`<div class="row" style="justify-content:space-between;gap:8px;margin-bottom:6px"><span class="note">${esc(x.name)} · bis ${bewDatum(x.until)}${x.reason?' · '+esc(x.reason):''}</span><button class="btn sm" type="button" data-bew-sperre-weg="${esc(x.user_id)}">Aufheben</button></div>`).join(''):'<div class="note">Keine aktiven Sperren.</div>';
+}
+async function loadBewerbungEinstellungen(){
+ try{renderBewerbungEinstellungen(await api('/api/guilds/'+BEWERBUNG_GUILD_ID+'/bewerbungen/einstellungen'))}
+ catch(e){$('bewEWarteliste').innerHTML=emptyHtml(e.message,true)}
+}
+function bewEinstBody(){return{gespraech_aktiv:$('bewEGespraechAktiv').checked,gespraech_role_id:$('bewEGespraechRolle').value,gespraech_role_name:$('bewEGespraechName').value,warteliste_aktiv:$('bewEWarteAktiv').checked,warteliste_reservierung_stunden:Number($('bewEWarteStunden').value),team_austritt_erkennen:$('bewEAustritt').checked,sperre_tage:Number($('bewESperreTage').value),sperre_bei_ablehnung:$('bewESperreAblehnung').checked,sperre_bei_nicht_bestanden:$('bewESperreGespraech').checked,sperre_role_id:$('bewESperreRolle').value,sperre_role_name:$('bewESperreName').value}}
+$('bewEinstForm').addEventListener('submit',async e=>{e.preventDefault();try{renderBewerbungEinstellungen(await api('/api/guilds/'+BEWERBUNG_GUILD_ID+'/bewerbungen/einstellungen',{method:'POST',body:JSON.stringify(bewEinstBody())}));toast('Einstellungen gespeichert.')}catch(err){toast(err.message,true)}});
+$('bewEinstRollen').addEventListener('click',async()=>{try{renderBewerbungEinstellungen(await api('/api/guilds/'+BEWERBUNG_GUILD_ID+'/bewerbungen/einstellungen',{method:'POST',body:JSON.stringify({...bewEinstBody(),rollen_erstellen:true})}));toast('Rollen sind vorhanden bzw. wurden erstellt.');await loadBewerbungen()}catch(err){toast(err.message,true)}});
+$('bewESperren').addEventListener('click',async e=>{const b=e.target.closest('[data-bew-sperre-weg]');if(!b)return;try{renderBewerbungEinstellungen(await api('/api/guilds/'+BEWERBUNG_GUILD_ID+'/bewerbungen/einstellungen',{method:'POST',body:JSON.stringify({sperre_aufheben:b.dataset.bewSperreWeg})}));toast('Sperre aufgehoben.')}catch(err){toast(err.message,true)}});
+
 
 const ANTI_RAID_GUILD_ID='1534440530723733534';
 let antiRaidLookup={members:[],roles:[],settings:{}};
