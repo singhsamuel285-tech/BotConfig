@@ -170,19 +170,20 @@ kbd{position:absolute;right:11px;top:50%;transform:translateY(-50%);font-size:10
 
 .list{display:grid;gap:8px}
 .item{display:grid;grid-template-columns:auto auto minmax(0,1fr) auto;align-items:center;gap:13px;background:#10151d;border:1px solid #1e2631;border-radius:14px;padding:13px 15px;transition:.15s}
-.vac{display:flex;flex-direction:column;gap:10px;background:#10151d;border:1px solid #1e2631;border-radius:14px;padding:16px 18px;transition:.15s}
+.vac{display:flex;flex-direction:column;gap:14px;background:#10151d;border:1px solid #1e2631;border-radius:16px;padding:22px 24px;min-height:190px;transition:.15s}
+.vac-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,440px),1fr));gap:16px}
 .vac:hover{border-color:var(--line2);background:#131a24}
 .vac-top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
-.vac-title{font-size:15px;font-weight:800;min-width:0;overflow-wrap:anywhere}
+.vac-title{font-size:17px;font-weight:800;min-width:0;overflow-wrap:anywhere}
 .vac-meta{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap;font-size:12px;color:var(--muted)}
 .vac-count{font-size:12px;color:var(--muted)}
 .vac-count{display:inline-flex;align-items:center;gap:6px}
 .vac-num{width:62px;padding:6px 8px;font-size:15px;font-weight:800;text-align:center;border-radius:9px}
-.vac-bar{height:6px;border-radius:8px;background:var(--border,#1e2631);overflow:hidden}
+.vac-bar{height:8px;border-radius:8px;background:var(--border,#1e2631);overflow:hidden}
 .vac-bar div{height:100%;background:#438b68;border-radius:8px;transition:width .3s}
 .vac-bar div.full{background:#c58a37}
-.vac-note{font-size:12px;color:var(--muted);line-height:1.5}
-.vac-acts{display:flex;gap:8px;flex-wrap:wrap;padding-top:4px}
+.vac-note{font-size:13px;color:var(--muted);line-height:1.5}
+.vac-acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:auto;padding-top:8px}
 @media(max-width:640px){.vac-acts .btn{flex:1}}
 .item:hover{border-color:var(--line2);background:#131a24}
 .item.sel{border-color:#286344;background:#12251c}
@@ -268,7 +269,7 @@ kbd{position:absolute;right:11px;top:50%;transform:translateY(-50%);font-size:10
 <span class="ring r2"></span>
 <div class="coin" role="img" aria-label="Emden Urban RP">
 <div class="face front"><i></i></div>
-<div class="face back"><small>Datum</small><b>27.02.2027.</b><em>2026</em></div>
+<div class="face back"><small>Datum</small><b>12.12.</b><em>2026</em></div>
 </div>
 <div class="dc-badge"><svg class="dc-ic" viewBox="0 0 127.14 96.36" fill="currentColor"><path d="M107.7 8.07A105.15 105.15 0 0 0 81.47 0a72.06 72.06 0 0 0-3.36 6.83 97.68 97.68 0 0 0-29.11 0A72.37 72.37 0 0 0 45.64 0 105.89 105.89 0 0 0 19.39 8.09C2.79 32.65-1.71 56.6.54 80.21h0A105.73 105.73 0 0 0 32.71 96.36 77.7 77.7 0 0 0 39.6 85.25a68.42 68.42 0 0 1-10.85-5.18c.91-.66 1.8-1.34 2.66-2a75.57 75.57 0 0 0 64.32 0c.87.71 1.76 1.39 2.66 2a68.68 68.68 0 0 1-10.87 5.19 77 77 0 0 0 6.89 11.1A105.25 105.25 0 0 0 126.6 80.22h0C129.24 52.84 122.09 29.11 107.7 8.07ZM42.45 65.69C36.18 65.69 31 60 31 53s5-12.74 11.43-12.74S54 46 53.89 53 48.84 65.69 42.45 65.69Zm42.24 0C78.41 65.69 73.25 60 73.25 53s5-12.74 11.44-12.74S96.23 46 96.12 53 91.08 65.69 84.69 65.69Z"/></svg><svg class="chk-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></div>
 </div>
@@ -464,7 +465,11 @@ kbd{position:absolute;right:11px;top:50%;transform:translateY(-50%);font-size:10
   </div>
   <div class="stats" id="bewerbungStats" style="margin-top:16px"></div>
  </article>
- <div class="grid2" style="grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:16px;margin-top:16px;align-items:start">
+ <div class="grid2" style="grid-template-columns:minmax(0,1fr);gap:16px;margin-top:16px;align-items:start">
+  <article class="card">
+   <div class="card-head"><div><h2>📊 Stellenübersicht</h2><p>Alle eingerichteten Rollen und ihr aktueller Bewerbungsstatus.</p></div></div>
+   <div id="bewerbungVacancyList"><div class="empty">Daten werden geladen …</div></div>
+  </article>
   <article class="card">
    <div class="card-head"><div><h2 id="bewerbungFormTitle">＋ Neue Stelle einrichten</h2><p>Wähle eine noch nicht vergebene Rolle und konfiguriere die Bewerbung.</p></div></div>
    <form id="bewerbungVacancyForm">
@@ -478,10 +483,6 @@ kbd{position:absolute;right:11px;top:50%;transform:translateY(-50%);font-size:10
     <label class="row" style="gap:10px;margin:12px 0"><input id="bewerbungEnabled" type="checkbox" checked style="width:18px;height:18px"> <span><b>Stelle veröffentlichen</b><small class="note" style="display:block">Wenn deaktiviert, bleibt die Konfiguration gespeichert, ist aber nicht auswählbar.</small></span></label>
     <div class="row" style="justify-content:space-between;gap:8px;flex-wrap:wrap"><button class="btn" type="button" id="bewerbungFormReset">Zurücksetzen</button><button class="btn primary" type="submit">Stelle speichern & Panel aktualisieren</button></div>
    </form>
-  </article>
-  <article class="card">
-   <div class="card-head"><div><h2>📊 Stellenübersicht</h2><p>Alle eingerichteten Rollen und ihr aktueller Bewerbungsstatus.</p></div></div>
-   <div id="bewerbungVacancyList"><div class="empty">Daten werden geladen …</div></div>
   </article>
  </div>
  <article class="card" style="margin-top:16px">
@@ -657,7 +658,7 @@ function renderBewerbungVacancies(){
  const filled= bewerbungVacancies.filter(v=>v.filled).length;
  $('bewerbungStats').innerHTML=`<div class="stat"><small>Offene Stellen</small><b>${active}</b></div><div class="stat"><small>Limit erreicht</small><b>${full}</b></div><div class="stat"><small>Angenommen / geschlossen</small><b>${filled}</b></div><div class="stat"><small>Konfiguriert gesamt</small><b>${bewerbungVacancies.length}</b></div>`;
  if(!bewerbungVacancies.length){el.innerHTML=emptyHtml('Noch keine Bewerbungsstellen eingerichtet. Wähle eine Discord-Rolle aus. Auch Rollen mit vorhandenen Mitgliedern sind erlaubt.');return}
- el.innerHTML='<div class="list">'+bewerbungVacancies.map(v=>{const full=v.count>=v.max_applications;const status=v.filled?'Durch Annahme geschlossen':(!v.enabled?'Deaktiviert':(full?'Limit erreicht':'Offen'));const pct=Math.min(100,Math.round(v.count/Math.max(1,v.max_applications)*100));const note=v.filled?'Nach angenommener Bewerbung geschlossen.':(v.member_count>0?'Die Rolle hat bereits Mitglieder; die Ausschreibung bleibt trotzdem manuell steuerbar.':(v.enabled?'Für Bewerbungen freigegeben.':'Nicht öffentlich sichtbar.'));return `<div class="vac"><div class="vac-top"><div class="vac-title">${esc(v.role_name)}</div><span class="pill ${full||v.filled||!v.enabled?'warn':''}">${status}</span></div><div class="vac-meta"><span class="vac-count"><input class="vac-num" type="number" min="0" max="500" value="${v.count}" data-vac-count="${esc(v.role_id)}" title="Belegte Plätze"><span>/</span><input class="vac-num" type="number" min="1" max="500" value="${v.max_applications}" data-vac-max="${esc(v.role_id)}" title="Gesuchte Plätze"></span><span>belegte Plätze (offen + angenommen)</span><span class="vac-dot">·</span><span>${v.questions} Fragen</span></div><div class="vac-bar"><div class="${full?'full':''}" style="width:${pct}%"></div></div><div class="vac-note">${note}</div><div class="vac-acts"><button class="btn sm primary" data-save-numbers="${esc(v.role_id)}" disabled>✓ Zahlen übernehmen</button><button class="btn sm" data-edit-vacancy="${esc(v.role_id)}">✎ Bearbeiten</button><button class="btn sm" data-reset-vacancy="${esc(v.role_id)}">↺ Zähler zurücksetzen</button></div></div>`}).join('')+'</div>';
+ el.innerHTML='<div class="vac-grid">'+bewerbungVacancies.map(v=>{const full=v.count>=v.max_applications;const status=v.filled?'Durch Annahme geschlossen':(!v.enabled?'Deaktiviert':(full?'Limit erreicht':'Offen'));const pct=Math.min(100,Math.round(v.count/Math.max(1,v.max_applications)*100));const note=v.filled?'Nach angenommener Bewerbung geschlossen.':(v.member_count>0?'Die Rolle hat bereits Mitglieder; die Ausschreibung bleibt trotzdem manuell steuerbar.':(v.enabled?'Für Bewerbungen freigegeben.':'Nicht öffentlich sichtbar.'));return `<div class="vac"><div class="vac-top"><div class="vac-title">${esc(v.role_name)}</div><span class="pill ${full||v.filled||!v.enabled?'warn':''}">${status}</span></div><div class="vac-meta"><span class="vac-count"><input class="vac-num" type="number" min="0" max="500" value="${v.count}" data-vac-count="${esc(v.role_id)}" title="Belegte Plätze"><span>/</span><input class="vac-num" type="number" min="1" max="500" value="${v.max_applications}" data-vac-max="${esc(v.role_id)}" title="Gesuchte Plätze"></span><span>belegte Plätze (offen + angenommen)</span><span class="vac-dot">·</span><span>${v.questions} Fragen</span></div><div class="vac-bar"><div class="${full?'full':''}" style="width:${pct}%"></div></div><div class="vac-note">${note}</div><div class="vac-acts"><button class="btn sm primary" data-save-numbers="${esc(v.role_id)}" disabled>✓ Zahlen übernehmen</button><button class="btn sm" data-edit-vacancy="${esc(v.role_id)}">✎ Bearbeiten</button><button class="btn sm" data-reset-vacancy="${esc(v.role_id)}">↺ Zähler zurücksetzen</button></div></div>`}).join('')+'</div>';
 }
 function resetBewerbungForm(){editingBewerbungRole=null;$('bewerbungFormTitle').textContent='＋ Neue Stelle einrichten';$('bewerbungVacancyForm').reset();$('bewerbungLimit').value=5;$('bewerbungEnabled').checked=true;$('bewerbungDescription').value='';$('bewerbungRole').disabled=false;$('bewerbungAcceptedRole1').value='';$('bewerbungAcceptedRole2').value='';$('bewerbungAcceptedRole3').value='';setBewerbungQuestionLines(bewerbungQuestionTemplates)}
 $('bewerbungRole').addEventListener('change',()=>{const v=bewerbungVacancies.find(x=>String(x.role_id)===$('bewerbungRole').value);if(v){$('bewerbungLimit').value=v.max_applications;$('bewerbungEnabled').checked=v.enabled;$('bewerbungDescription').value=v.description||'';$('bewerbungQuestions').value=v.question_text||'';$('bewerbungAcceptedRole1').value=v.accepted_role_id||v.role_id;$('bewerbungAcceptedRole2').value=v.accepted_role_2_id||'';$('bewerbungAcceptedRole3').value=v.accepted_role_3_id||'';}else{setBewerbungQuestionLines(bewerbungQuestionTemplates);$('bewerbungAcceptedRole1').value=$('bewerbungRole').value||'';$('bewerbungAcceptedRole2').value='';$('bewerbungAcceptedRole3').value='';}});
