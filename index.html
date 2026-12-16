@@ -895,7 +895,7 @@ async function bulkAction(action){
 async function loadServers(){
  try{
   const d=await api('/api/servers/allowed');
-  $('serverList').innerHTML=(d.servers||[]).map(s=>`<div class="tile" style="display:block"><b>${esc(s.name||'Server '+s.guild_id)}</b><p class="note">ID ${esc(s.guild_id)} · ${s.joined?'✅ Bot ist beigetreten':'⏳ wartet auf Einladung'}${s.fixed?' · fest hinterlegt':''}</p><div class="row" style="gap:8px;margin-top:8px">${s.joined?'':`<a class="btn primary" href="${esc(s.invite_url)}" target="_blank" rel="noopener">Bot einladen</a>`}${s.fixed?'':`<button class="btn" type="button" data-server-remove="${esc(s.guild_id)}">Entfernen</button>`}</div></div>`).join('')||'<p class="note">Keine Server freigegeben.</p>';
+  $('serverList').innerHTML=(d.servers||[]).map(s=>`<div class="tile" style="display:block"><b>${esc(s.name||'Server '+s.guild_id)}</b><p class="note">ID ${esc(s.guild_id)} · ${s.joined?'✅ Bot ist beigetreten':'⏳ wartet auf Einladung'}${s.fixed?' · fest hinterlegt':''} · Security-Befehle: ${s.security?'✅ an':'aus'}</p><div class="row" style="gap:8px;margin-top:8px">${s.joined?'':`<a class="btn primary" href="${esc(s.invite_url)}" target="_blank" rel="noopener">Bot einladen</a>`}${s.fixed?'':`<button class="btn" type="button" data-server-security="${esc(s.guild_id)}" data-enabled="${s.security?'1':'0'}">${s.security?'Security aus':'Security an'}</button>`}${s.fixed?'':`<button class="btn" type="button" data-server-remove="${esc(s.guild_id)}">Entfernen</button>`}</div></div>`).join('')||'<p class="note">Keine Server freigegeben.</p>';
  }catch(e){toast(e.message,true)}
 }
 $('serversReload').addEventListener('click',loadServers);
@@ -905,6 +905,8 @@ $('serverAdd').addEventListener('click',async()=>{
  try{await api('/api/servers/allowed',{method:'POST',body:JSON.stringify({guild_id:id})});$('serverNewId').value='';toast('Server freigegeben. Jetzt auf „Bot einladen“ klicken.');await loadServers()}catch(e){toast(e.message,true)}
 });
 $('serverList').addEventListener('click',async e=>{
+ const sec=e.target.closest('[data-server-security]');
+ if(sec){try{await api('/api/servers/'+sec.dataset.serverSecurity+'/security',{method:'POST',body:JSON.stringify({enabled:sec.dataset.enabled!=='1'})});toast(sec.dataset.enabled==='1'?'Security-Befehle deaktiviert.':'Security-Befehle aktiviert. In Discord Strg+R drücken.');await loadServers()}catch(err){toast(err.message,true)}return}
  const b=e.target.closest('[data-server-remove]');if(!b)return;
  if(!confirm('Server wirklich entfernen? Ist der Bot dort Mitglied, verlässt er den Server.'))return;
  try{await api('/api/servers/allowed/'+b.dataset.serverRemove,{method:'DELETE'});toast('Server entfernt.');await loadServers();await loadGuildPicker()}catch(err){toast(err.message,true)}
