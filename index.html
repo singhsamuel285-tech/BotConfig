@@ -306,6 +306,7 @@ kbd{position:absolute;right:11px;top:50%;transform:translateY(-50%);font-size:10
 <button class="tab" type="button" data-view="bewerbungen">📨 Bewerbungen</button>
 <button class="tab" type="button" data-view="kuendigungen">📝 Kündigungen</button>
 <button class="tab" type="button" data-view="teamliste">👥 Teamliste</button>
+<button class="tab" type="button" data-view="role-permissions">🔐 Rollenrechte</button>
 <button class="tab" type="button" data-view="servers">➕ Server</button>
 <button class="tab" type="button" data-view="ai-knowledge">🧠 KI-Wissen</button>
 </nav>
@@ -424,6 +425,25 @@ kbd{position:absolute;right:11px;top:50%;transform:translateY(-50%);font-size:10
   <div class="card-head"><div><h2>➕ Server verwalten</h2><p>Nur freigegebene Server dürfen den Bot behalten. Gib zuerst die Server-ID frei und lade den Bot danach über den Link ein. Nicht freigegebene Server verlässt der Bot sofort.</p></div><button class="btn" id="serversReload" type="button">↻ Aktualisieren</button></div>
   <div class="tile" style="display:block;margin-bottom:14px"><b>Neuen Server freigeben</b><div class="row" style="margin-top:10px;gap:10px"><input id="serverNewId" inputmode="numeric" placeholder="Server-ID" style="flex:1;min-width:200px"><button class="btn primary" id="serverAdd" type="button">Freigeben</button></div></div>
   <div id="serverList" class="grid2"></div>
+ </article>
+</section>
+
+<section class="view" id="view-role-permissions">
+ <article class="card">
+  <div class="card-head">
+   <div><h2>🔐 Rollen- und Befehlsberechtigungen</h2><p>Lege fest, welche Discord-Rollen Module und einzelne Befehle verwenden dürfen. Mehrere Rollen eines Mitglieds werden gemeinsam berücksichtigt. „Standard“ bedeutet: keine eigene Regel für diesen Eintrag.</p></div>
+   <button class="btn" id="rolePermissionsReload" type="button">↻ Aktualisieren</button>
+  </div>
+  <div class="tile" style="display:block;margin-bottom:14px">
+   <label style="display:block;font-size:12px;font-weight:800;margin-bottom:8px">Discord-Rolle auswählen</label>
+   <select id="rolePermissionsRole" style="width:100%"><option value="">Rollen werden geladen …</option></select>
+   <p class="note">Eine Berechtigung wird erst aktiv, wenn du sie für mindestens eine Rolle ausdrücklich auf „Erlaubt“ setzt. Wenn für einen Befehl eine Rollenregel existiert, reicht eine passende erlaubte Rolle des Mitglieds.</p>
+  </div>
+  <div id="rolePermissionsEditor"><div class="empty">Wähle eine Rolle aus.</div></div>
+  <div class="row" style="justify-content:flex-end;margin-top:16px">
+   <button class="btn primary" id="rolePermissionsSave" type="button" disabled>Änderungen speichern</button>
+  </div>
+  <p class="note">Sicherheits-, Backup- und Restore-Funktionen bleiben fest auf BotDev beschränkt. Diese Grenze kann nicht über Discord-Rollen aufgehoben werden.</p>
  </article>
 </section>
 
@@ -620,6 +640,19 @@ const safe={get(k){try{return localStorage.getItem(k)||''}catch(_){return''}},se
 let currentGuildId=safe.get('eurp_manager_guild')||'1534440530723733534';
 const state={token:safe.get(SESSION_KEY),user:null,presence:'online',activity:'',users:[],filter:'all',selected:new Set(),shown:PAGE};
 let toastTimer=null;
+let rolePermissionData={roles:[],role_permissions:{}};
+const ROLE_PERMISSION_MODULES=[
+ {key:'say_dm',label:'Nachrichten',commands:[['dm','Direktnachrichten senden'],['say','Nachricht in Kanal senden']]},
+ {key:'fraktion',label:'Fraktionen',commands:[['frak_kategorien_add','Fraktionskategorie hinzufügen'],['frak_add','Fraktion hinzufügen'],['frak_edit','Fraktion bearbeiten'],['frak_delete','Fraktion löschen'],['frak_info','Fraktionsinfos anzeigen'],['frak_liste','Fraktionsliste posten'],['fraktion_warn','Fraktionsverwarnung'],['fraktion_warn_remove','Fraktionsverwarnung entfernen']]},
+ {key:'teamliste',label:'Teamliste',commands:[['team_liste','Teamliste posten'],['team_refresh','Teamliste aktualisieren']]},
+ {key:'rp',label:'RP-Zeitplan',commands:[['rp_kanal','RP-Kanal festlegen'],['rp_start','RP starten'],['rp_stop','RP beenden'],['rp_time','RP-Zeitplan ändern'],['rp_an','RP-Zeitplan aktivieren'],['rp_aus','RP-Zeitplan deaktivieren']]},
+ {key:'ki',label:'KI & Notizen',commands:[['ki_wissen_add','Wissen hinzufügen'],['ki_wissen_remove','Wissen entfernen'],['ki_wissen_liste','Wissen anzeigen'],['ki_notiz_add','Notiz hinzufügen'],['ki_notiz_liste','Notizen anzeigen'],['ki_notiz_loeschen','Notiz löschen']]},
+ {key:'account_sync',label:'Server-Autorisierung',commands:[['add_server','Autorisierte Nutzer hinzufügen'],['reinvite','Einladung erneut senden']]},
+ {key:'discord_admin',label:'Discord-Verwaltung',commands:[['rolle_erstellen','Discord-Rolle erstellen'],['rolle_bearbeiten','Discord-Rolle bearbeiten'],['rolle_loeschen','Discord-Rolle löschen'],['mitglied_rolle','Mitgliedsrolle vergeben oder entfernen'],['kanal_erstellen','Discord-Kanal erstellen'],['kanal_loeschen','Discord-Kanal löschen'],['kanal_berechtigung','Kanalberechtigungen ändern'],['kanal_bearbeiten','Discord-Kanal bearbeiten'],['sprachkanal_loeschen','Sprachkanal löschen'],['kategorie_loeschen','Discord-Kategorie löschen']]}
+];
+function roleRuleValue(map,key){return !Object.prototype.hasOwnProperty.call(map||{},key)?'inherit':map[key]===true?'allow':'deny'}
+function roleRuleSelect(area,key,value){return `<select data-role-rule-area="${area}" data-role-rule-key="${esc(key)}" style="min-width:130px"><option value="inherit"${value==='inherit'?' selected':''}>Standard</option><option value="allow"${value==='allow'?' selected':''}>Erlaubt</option><option value="deny"${value==='deny'?' selected':''}>Gesperrt</option></select>`}
+
 
 function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function toast(msg,error=false){const el=$('toast');el.textContent=msg;el.classList.toggle('error',error);el.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('show'),4500)}
@@ -891,6 +924,48 @@ async function bulkAction(action){
  toast(r.errors.length?`${r.okCount} erledigt, ${r.errors.length} fehlgeschlagen: ${r.errors[0]}`:`${r.okCount} Nutzer: ${a.done}.`,r.errors.length>0);
  await loadVerify();
 }
+
+async function loadRolePermissions(){
+ const editor=$('rolePermissionsEditor'),select=$('rolePermissionsRole'),save=$('rolePermissionsSave');
+ editor.innerHTML=loadingHtml();save.disabled=true;
+ try{
+  rolePermissionData=await api('/api/guilds/'+currentGuildId+'/role-permissions');
+  const roles=rolePermissionData.roles||[];const previous=select.value;
+  select.innerHTML=roles.map(r=>`<option value="${esc(r.role_id)}">${esc(r.name)}</option>`).join('')||'<option value="">Keine sichtbaren Rollen gefunden</option>';
+  if(roles.some(r=>String(r.role_id)===String(previous)))select.value=previous;
+  else if(roles.length)select.value=String(roles[0].role_id);
+  renderRolePermissionEditor();
+ }catch(e){editor.innerHTML=emptyHtml(e.message,true);toast(e.message,true)}
+}
+function renderRolePermissionEditor(){
+ const roleId=$('rolePermissionsRole').value;const editor=$('rolePermissionsEditor');
+ if(!roleId){editor.innerHTML=emptyHtml('Keine Rolle ausgewählt.');$('rolePermissionsSave').disabled=true;return}
+ const entry=(rolePermissionData.role_permissions||{})[String(roleId)]||{};
+ const modules=entry.modules||{},commands=entry.commands||{};
+ let html='';
+ for(const group of ROLE_PERMISSION_MODULES){
+  html+=`<div class="tile" style="display:block;margin-bottom:12px"><div class="row" style="align-items:center;justify-content:space-between;gap:12px"><b>${esc(group.label)}</b>${roleRuleSelect('modules',group.key,roleRuleValue(modules,group.key))}</div><div style="display:grid;gap:8px;margin-top:12px">`;
+  for(const [key,label] of group.commands){html+=`<div class="row" style="justify-content:space-between;align-items:center;gap:12px;border-top:1px solid var(--line);padding-top:8px"><span style="font-size:12px">${esc(label)}</span>${roleRuleSelect('commands',key,roleRuleValue(commands,key))}</div>`}
+  html+='</div></div>';
+ }
+ html+=`<div class="tile" style="display:block;margin-bottom:12px"><div class="row" style="justify-content:space-between;align-items:center"><b>🛡️ Sicherheit, Backup & Restore</b><span class="pill bad">Nur BotDev</span></div><p class="note">Diese Funktionen sind unabhängig von der ausgewählten Rolle ausschließlich für die feste BotDev-ID freigegeben.</p></div>`;
+ editor.innerHTML=html;$('rolePermissionsSave').disabled=false;
+}
+async function saveRolePermissions(){
+ const roleId=$('rolePermissionsRole').value;if(!roleId){toast('Bitte zuerst eine Discord-Rolle auswählen.',true);return}
+ const current=(rolePermissionData.role_permissions||{})[String(roleId)]||{};
+ const permissions={commands:{...(current.commands||{})},modules:{...(current.modules||{})},website:{...(current.website||{})}};
+ document.querySelectorAll('#rolePermissionsEditor [data-role-rule-area]').forEach(el=>{
+  const area=el.dataset.roleRuleArea,key=el.dataset.roleRuleKey,value=el.value;
+  if(value==='inherit')delete permissions[area][key];else permissions[area][key]=value==='allow';
+ });
+ const button=$('rolePermissionsSave');button.disabled=true;
+ try{await api('/api/guilds/'+currentGuildId+'/role-permissions',{method:'POST',body:JSON.stringify({role_id:roleId,permissions})});toast('Rollenberechtigungen gespeichert.');await loadRolePermissions()}
+ catch(e){toast(e.message,true);button.disabled=false}
+}
+$('rolePermissionsReload').addEventListener('click',loadRolePermissions);
+$('rolePermissionsRole').addEventListener('change',renderRolePermissionEditor);
+$('rolePermissionsSave').addEventListener('click',saveRolePermissions);
 
 async function loadServers(){
  try{
@@ -1287,6 +1362,7 @@ function switchView(v){
  if(v==='kuendigungen')loadKuendigungen();
  if(v==='ai-knowledge')loadAiKnowledge();
  if(v==='teamliste')loadTeamliste();
+ if(v==='role-permissions')loadRolePermissions();
  if(v==='servers')loadServers();
 }
 
