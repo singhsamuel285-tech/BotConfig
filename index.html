@@ -275,7 +275,7 @@ kbd{position:absolute;right:11px;top:50%;transform:translateY(-50%);font-size:10
 </div>
 <div class="kick">Emden Urban RP · Est. 2025</div>
 <div class="card-title" id="loginTitle">Autorisieren</div>
-<p class="card-sub" id="loginSub">Melde dich mit Discord an, um das Manager-Panel zu öffnen. Der Zugriff ist ausschließlich dem Bot-Entwickler vorbehalten.</p>
+<p class="card-sub" id="loginSub">Melde dich mit Discord an, um das Manager-Panel zu öffnen. Welche Bereiche du nutzen kannst, wird anhand deiner Discord-Rollen festgelegt.</p>
 <div class="chips2"><span class="c2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 20 7v5c0 4.5-3.2 7.8-8 9-4.8-1.2-8-4.5-8-9V7l8-4Z"/><path d="m9 12 2 2 4-4"/></svg>Sichere Discord-Anmeldung</span><span class="c2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Kein Passwort bei uns</span></div>
 <button class="discord-btn" id="authBtn" type="button"><svg viewBox="0 0 127.14 96.36" fill="currentColor"><path d="M107.7 8.07A105.15 105.15 0 0 0 81.47 0a72.06 72.06 0 0 0-3.36 6.83 97.68 97.68 0 0 0-29.11 0A72.37 72.37 0 0 0 45.64 0 105.89 105.89 0 0 0 19.39 8.09C2.79 32.65-1.71 56.6.54 80.21h0A105.73 105.73 0 0 0 32.71 96.36 77.7 77.7 0 0 0 39.6 85.25a68.42 68.42 0 0 1-10.85-5.18c.91-.66 1.8-1.34 2.66-2a75.57 75.57 0 0 0 64.32 0c.87.71 1.76 1.39 2.66 2a68.68 68.68 0 0 1-10.87 5.19 77 77 0 0 0 6.89 11.1A105.25 105.25 0 0 0 126.6 80.22h0C129.24 52.84 122.09 29.11 107.7 8.07ZM42.45 65.69C36.18 65.69 31 60 31 53s5-12.74 11.43-12.74S54 46 53.89 53 48.84 65.69 42.45 65.69Zm42.24 0C78.41 65.69 73.25 60 73.25 53s5-12.74 11.44-12.74S96.23 46 96.12 53 91.08 65.69 84.69 65.69Z"/></svg><span>Mit Discord autorisieren</span></button>
 <p class="fineprint">Die Anmeldung läuft über Discord. Dein Passwort gibst du nicht bei uns ein.</p>
@@ -299,16 +299,17 @@ kbd{position:absolute;right:11px;top:50%;transform:translateY(-50%);font-size:10
 
 <nav class="tabs" aria-label="Navigation">
 <button class="tab active" type="button" data-view="overview">📊 Übersicht</button>
-<button class="tab" type="button" data-view="verify">✅ Verify</button>
-<button class="tab" type="button" data-view="status">🟢 Bot-Status</button>
-<button class="tab" type="button" data-view="tickets">🎫 Tickets</button>
-<button class="tab" type="button" data-view="anti-raid">🛡️ Anti-Raid</button>
-<button class="tab" type="button" data-view="bewerbungen">📨 Bewerbungen</button>
-<button class="tab" type="button" data-view="kuendigungen">📝 Kündigungen</button>
-<button class="tab" type="button" data-view="teamliste">👥 Teamliste</button>
-<button class="tab" type="button" data-view="role-permissions">🔐 Rollenrechte</button>
-<button class="tab" type="button" data-view="servers">➕ Server</button>
-<button class="tab" type="button" data-view="ai-knowledge">🧠 KI-Wissen</button>
+<button class="tab" type="button" data-view="verify" data-permission="verify">✅ Verify</button>
+<button class="tab" type="button" data-view="status" data-permission="status">🟢 Bot-Status</button>
+<button class="tab" type="button" data-view="tickets" data-permission="tickets">🎫 Tickets</button>
+<button class="tab" type="button" data-view="anti-raid" data-permission="anti_raid">🛡️ Anti-Raid</button>
+<button class="tab" type="button" data-view="bewerbungen" data-permission="bewerbungen">📨 Bewerbungen</button>
+<button class="tab" type="button" data-view="kuendigungen" data-permission="kuendigungen">📝 Kündigungen</button>
+<button class="tab" type="button" data-view="teamliste" data-permission="teamliste">👥 Teamliste</button>
+<button class="tab" type="button" data-view="role-permissions" data-master-only="1">🔐 Rollenrechte</button>
+<button class="tab" type="button" data-view="website-permissions" data-master-only="1">🌐 Webseitenrechte</button>
+<button class="tab" type="button" data-view="servers" data-master-only="1">➕ Server</button>
+<button class="tab" type="button" data-view="ai-knowledge" data-permission="ai_knowledge">🧠 KI-Wissen</button>
 </nav>
 
 <section class="view active" id="view-overview">
@@ -444,6 +445,22 @@ kbd{position:absolute;right:11px;top:50%;transform:translateY(-50%);font-size:10
    <button class="btn primary" id="rolePermissionsSave" type="button" disabled>Änderungen speichern</button>
   </div>
   <p class="note">Sicherheits-, Backup- und Restore-Funktionen bleiben fest auf BotDev beschränkt. Diese Grenze kann nicht über Discord-Rollen aufgehoben werden.</p>
+ </article>
+</section>
+
+<section class="view" id="view-website-permissions">
+ <article class="card">
+  <div class="card-head">
+   <div><h2>🌐 Webseiten-Berechtigungen</h2><p>Jede Dashboard-Funktion kann unabhängig für Discord-Rollen freigegeben oder gesperrt werden. Die Regeln werden serverseitig geprüft und dauerhaft in der Serverkonfiguration gespeichert.</p></div>
+   <button class="btn" id="websitePermissionsReload" type="button">↻ Aktualisieren</button>
+  </div>
+  <div class="tile" style="display:block;margin-bottom:14px">
+   <label style="display:block;font-size:12px;font-weight:800;margin-bottom:8px">Discord-Rollen auswählen</label>
+   <select id="websitePermissionsRole" multiple data-all style="width:100%"><option value="">Rollen werden geladen …</option></select>
+   <p class="note">Mehrere Rollen gleichzeitig auswählen. Als Ausgangswerte dienen die Einstellungen der zuerst ausgewählten Rolle. Beim Speichern werden nur die angezeigten Website-Rechte auf die ausgewählten Rollen übertragen. BotDev-only-Bereiche bleiben gesperrt.</p>
+  </div>
+  <div id="websitePermissionsEditor"><div class="empty">Wähle mindestens eine Rolle aus.</div></div>
+  <div class="row" style="justify-content:flex-end;margin-top:16px"><button class="btn primary" id="websitePermissionsSave" type="button" disabled>Website-Rechte speichern</button></div>
  </article>
 </section>
 
@@ -612,7 +629,7 @@ kbd{position:absolute;right:11px;top:50%;transform:translateY(-50%);font-size:10
 <div class="pv-av"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 20 7.5v9L12 21l-8-4.5v-9L12 3Z"/><path d="m8.5 12 2.2 2.2 4.8-5"/></svg><i class="pv-st" id="pvDot"></i></div>
 <div class="pv"><b>🔰 • EURP | Manager Bot</b><span id="pvText">–</span></div>
 </div>
-<p class="note">Nur der Bot-Entwickler kann diese Steuerung nutzen. Discord kann Unsichtbar als offline anzeigen.</p>
+<p class="note">Diese Steuerung ist nur für Discord-Rollen mit der Website-Berechtigung „Bot-Status verwalten“ verfügbar. Discord kann Unsichtbar als offline anzeigen.</p>
 </article>
 </section>
 </section>
@@ -638,16 +655,22 @@ const PAGE=50;
 const $=id=>document.getElementById(id);
 const safe={get(k){try{return localStorage.getItem(k)||''}catch(_){return''}},set(k,v){try{localStorage.setItem(k,v)}catch(_){}},del(k){try{localStorage.removeItem(k)}catch(_){}}};
 let currentGuildId=safe.get('eurp_manager_guild')||'1534440530723733534';
+let currentGuildPermissions={};
 const state={token:safe.get(SESSION_KEY),user:null,presence:'online',activity:'',users:[],filter:'all',selected:new Set(),shown:PAGE};
 let toastTimer=null;
 let rolePermissionData={roles:[],role_permissions:{}};
+let currentWebsitePermissions={};
+const ROLE_PERMISSION_WEBSITE=[
+ ['status','Bot-Status ändern'],['tickets','Tickets und Ticket-Einstellungen verwalten'],['verify','Verify-Verwaltung'],['bewerbungen','Bewerbungen und Stellen verwalten'],['kuendigungen','Team-Kündigungen verwalten'],['teamliste','Teamliste und Profile verwalten'],['ai','KI-Kanäle und Chat-Einstellungen verwalten'],['ai_knowledge','KI-Wissensübersicht ansehen'],['config','Serverkonfiguration bearbeiten'],['say','Nachrichten in Discord-Kanäle senden'],['dm','Direktnachrichten über den Bot senden'],['audit','Audit-Protokolle ansehen']
+];
 const ROLE_PERMISSION_MODULES=[
  {key:'say_dm',label:'Nachrichten',commands:[['dm','Direktnachrichten senden'],['say','Nachricht in Kanal senden']]},
  {key:'fraktion',label:'Fraktionen',commands:[['frak_kategorien_add','Fraktionskategorie hinzufügen'],['frak_add','Fraktion hinzufügen'],['frak_edit','Fraktion bearbeiten'],['frak_delete','Fraktion löschen'],['frak_info','Fraktionsinfos anzeigen'],['frak_liste','Fraktionsliste posten'],['fraktion_warn','Fraktionsverwarnung'],['fraktion_warn_remove','Fraktionsverwarnung entfernen']]},
  {key:'teamliste',label:'Teamliste',commands:[['team_liste','Teamliste posten'],['team_refresh','Teamliste aktualisieren']]},
  {key:'rp',label:'RP-Zeitplan',commands:[['rp_kanal','RP-Kanal festlegen'],['rp_start','RP starten'],['rp_stop','RP beenden'],['rp_time','RP-Zeitplan ändern'],['rp_an','RP-Zeitplan aktivieren'],['rp_aus','RP-Zeitplan deaktivieren']]},
- {key:'ki',label:'KI & Notizen',commands:[['ki_wissen_add','Wissen hinzufügen'],['ki_wissen_remove','Wissen entfernen'],['ki_wissen_liste','Wissen anzeigen'],['ki_notiz_add','Notiz hinzufügen'],['ki_notiz_liste','Notizen anzeigen'],['ki_notiz_loeschen','Notiz löschen']]},
+ {key:'ki',label:'KI & Notizen',commands:[['ki_wissen_add','Wissen hinzufügen'],['ki_wissen_remove','Wissen entfernen'],['ki_wissen_liste','Wissen anzeigen'],['ki_notiz_add','Notiz hinzufügen'],['ki_notiz_liste','Notizen anzeigen'],['ki_notiz_loeschen','Notiz löschen'],['ki_mention','KI per Erwähnung nutzen']]},
  {key:'account_sync',label:'Server-Autorisierung',commands:[['add_server','Autorisierte Nutzer hinzufügen'],['reinvite','Einladung erneut senden']]},
+ {key:'chat_aktionen',label:'Chat-Aktionen',commands:[['chat_aktionen','Formulare über Manager-Nachrichten starten']]},
  {key:'discord_admin',label:'Discord-Verwaltung',commands:[['rolle_erstellen','Discord-Rolle erstellen'],['rolle_bearbeiten','Discord-Rolle bearbeiten'],['rolle_loeschen','Discord-Rolle löschen'],['mitglied_rolle','Mitgliedsrolle vergeben oder entfernen'],['kanal_erstellen','Discord-Kanal erstellen'],['kanal_loeschen','Discord-Kanal löschen'],['kanal_berechtigung','Kanalberechtigungen ändern'],['kanal_bearbeiten','Discord-Kanal bearbeiten'],['sprachkanal_loeschen','Sprachkanal löschen'],['kategorie_loeschen','Discord-Kategorie löschen']]}
 ];
 function roleRuleValue(map,key){return !Object.prototype.hasOwnProperty.call(map||{},key)?'inherit':map[key]===true?'allow':'deny'}
@@ -795,7 +818,7 @@ async function loadOverview(){
  $('ovPing').textContent=h.ok?h.ms+' ms':'–';
  $('ovPill').textContent=h.ok?'Alles erreichbar':'Störung';
  $('ovPill').className='pill '+(h.ok?'':'bad');
- try{const p=await api('/api/bot/presence');applyPresence(p);$('ovPresence').textContent=PRESENCE_LABELS[p.status]||p.status}catch(_){$('ovPresence').textContent='–'}
+ try{const p=await api('/api/bot/presence?guild_id='+encodeURIComponent(currentGuildId));applyPresence(p);$('ovPresence').textContent=PRESENCE_LABELS[p.status]||p.status}catch(_){$('ovPresence').textContent='–'}
  try{await fetchUsers();updateOverviewCounts()}catch(_){}
 }
 function updateOverviewCounts(){
@@ -815,14 +838,14 @@ function applyPresence(data){
  $('pvText').textContent=state.activity?('Spielt '+state.activity):'Kein Aktivitätstext';
 }
 async function loadPresence(){
- try{applyPresence(await api('/api/bot/presence'))}
+ try{applyPresence(await api('/api/bot/presence?guild_id='+encodeURIComponent(currentGuildId)))}
  catch(e){$('presenceCurrent').textContent='Nicht verfügbar';$('presenceCurrent').className='pill warn';toast(e.message,true)}
 }
 async function setPresence(status,text){
  const btns=document.querySelectorAll('[data-presence],#saveActivity,.chip');
  btns.forEach(b=>b.disabled=true);
  try{
-  await api('/api/bot/presence',{method:'POST',body:JSON.stringify({status,activity_text:text||''})});
+  await api('/api/bot/presence',{method:'POST',body:JSON.stringify({status,activity_text:text||'',guild_id:currentGuildId})});
   toast('Echter Bot-Status geändert.');
   await loadPresence();
  }catch(e){toast(e.message,true)}
@@ -956,7 +979,7 @@ function renderRolePermissionEditor(){
   for(const [key,label] of group.commands){html+=`<div class="row" style="justify-content:space-between;align-items:center;gap:12px;border-top:1px solid var(--line);padding-top:8px"><span style="font-size:12px">${esc(label)}</span>${roleRuleSelect('commands',key,roleRuleValue(commands,key))}</div>`}
   html+='</div></div>';
  }
- html+=`<div class="tile" style="display:block;margin-bottom:12px"><div class="row" style="justify-content:space-between;align-items:center"><b>🛡️ Sicherheit, Backup & Restore</b><span class="pill bad">Nur BotDev</span></div><p class="note">Diese Funktionen sind unabhängig von den ausgewählten Rollen ausschließlich für die feste BotDev-ID freigegeben.</p></div>`;
+ html+=`<div class="tile" style="display:block;margin-bottom:12px"><div class="row" style="justify-content:space-between;align-items:center"><b>🛡️ Sicherheit, Anti-Raid, Backup & Restore</b><span class="pill bad">Nur BotDev</span></div><p class="note">Diese Funktionen sind unabhängig von den ausgewählten Rollen ausschließlich für die feste BotDev-ID freigegeben. Dazu gehören auch Sicherheits- und Autorisierungsbefehle wie /authorize und /deauthorize.</p></div>`;
  editor.innerHTML=html;$('rolePermissionsSave').disabled=false;
 }
 async function saveRolePermissions(){
@@ -991,6 +1014,45 @@ $('rolePermissionsReload').addEventListener('click',loadRolePermissions);
 $('rolePermissionsRole').addEventListener('change',renderRolePermissionEditor);
 $('rolePermissionsSave').addEventListener('click',saveRolePermissions);
 
+function selectedWebsitePermissionRoleIds(){return [...$('websitePermissionsRole').selectedOptions].filter(o=>o.value).map(o=>String(o.value))}
+async function loadWebsitePermissions(){
+ const editor=$('websitePermissionsEditor'),select=$('websitePermissionsRole'),save=$('websitePermissionsSave');editor.innerHTML=loadingHtml();save.disabled=true;
+ try{
+  const data=await api('/api/guilds/'+currentGuildId+'/role-permissions');rolePermissionData=data;
+  const previous=new Set(selectedWebsitePermissionRoleIds());
+  select.innerHTML=(data.roles||[]).map(r=>`<option value="${esc(r.role_id)}"${previous.has(String(r.role_id))?' selected':''}>${esc(r.name)}</option>`).join('')||'<option value="" disabled>Keine Rollen vorhanden</option>';
+  if(!select.selectedOptions.length&&data.roles?.length)select.options[0].selected=true;
+  if(typeof select.sync==='function')select.sync();renderWebsitePermissionEditor();
+ }catch(e){editor.innerHTML=emptyHtml(e.message,true);toast(e.message,true)}
+}
+function renderWebsitePermissionEditor(){
+ const ids=selectedWebsitePermissionRoleIds(),editor=$('websitePermissionsEditor');
+ if(!ids.length){editor.innerHTML=emptyHtml('Wähle mindestens eine Rolle aus.');$('websitePermissionsSave').disabled=true;return}
+ const entry=(rolePermissionData.role_permissions||{})[ids[0]]||{},website=entry.website||{};
+ let html='';
+ if(ids.length>1){const first=(rolePermissionData.roles||[]).find(r=>String(r.role_id)===ids[0]);html+=`<p class="note">Gemeinsame Bearbeitung für ${ids.length} Rollen. Ausgangswerte: ${esc(first?.name||'erste ausgewählte Rolle')}.</p>`}
+ html+='<div class="tile" style="display:block;margin-bottom:12px"><b>Einzelne Dashboard-Funktionen</b><div style="display:grid;gap:9px;margin-top:12px">';
+ for(const [key,label] of ROLE_PERMISSION_WEBSITE){html+=`<div class="row" style="justify-content:space-between;align-items:center;gap:12px;border-top:1px solid var(--line);padding-top:9px"><span style="font-size:13px">${esc(label)}</span>${roleRuleSelect('website',key,roleRuleValue(website,key))}</div>`}
+ html+='</div></div><div class="tile" style="display:block"><div class="row" style="justify-content:space-between;align-items:center"><b>🔒 Fest geschützte Bereiche</b><span class="pill bad">BotDev-only</span></div><p class="note">Security, Anti-Raid, Serverfreigaben, Rollenrechte sowie Backup und Restore können nicht über Discord-Rollen freigeschaltet werden.</p></div>';
+ editor.innerHTML=html;$('websitePermissionsSave').disabled=false;
+}
+async function saveWebsitePermissions(){
+ const ids=selectedWebsitePermissionRoleIds();if(!ids.length){toast('Bitte mindestens eine Discord-Rolle auswählen.',true);return}
+ const edits=[...document.querySelectorAll('#websitePermissionsEditor [data-role-rule-area="website"]')].map(el=>({key:el.dataset.roleRuleKey,value:el.value}));
+ const button=$('websitePermissionsSave');button.disabled=true;let saved=0;
+ try{
+  for(const id of ids){const current=(rolePermissionData.role_permissions||{})[id]||{};const permissions={...current,commands:{...(current.commands||{})},modules:{...(current.modules||{})},website:{...(current.website||{})}};
+   for(const edit of edits){if(edit.value==='inherit')delete permissions.website[edit.key];else permissions.website[edit.key]=edit.value==='allow'}
+   await api('/api/guilds/'+currentGuildId+'/role-permissions',{method:'POST',body:JSON.stringify({role_id:id,permissions})});saved++;
+  }
+  toast('Website-Rechte für '+saved+' Rollen gespeichert.');await loadWebsitePermissions();
+ }catch(e){toast(saved?`Teilweise gespeichert: ${saved} von ${ids.length} Rollen. Fehler: ${e.message}`:e.message,true);await loadWebsitePermissions()}
+ finally{button.disabled=false}
+}
+$('websitePermissionsReload').addEventListener('click',loadWebsitePermissions);
+$('websitePermissionsRole').addEventListener('change',renderWebsitePermissionEditor);
+$('websitePermissionsSave').addEventListener('click',saveWebsitePermissions);
+
 async function loadServers(){
  try{
   const d=await api('/api/servers/allowed');
@@ -1014,23 +1076,31 @@ async function loadGuildPicker(){
  const sel=$('guildSelect');
  try{
   const guilds=await api('/api/guilds');
-  if(!Array.isArray(guilds)||!guilds.length){sel.hidden=true;return}
+  if(!Array.isArray(guilds)||!guilds.length){sel.hidden=true;throw new Error('Du bist auf keinem Bot-Server Mitglied oder hast keinen Dashboard-Zugriff.')}
   if(!guilds.some(g=>String(g.guild_id)===String(currentGuildId)))currentGuildId=String(guilds[0].guild_id);
   sel.innerHTML=guilds.map(g=>`<option value="${esc(g.guild_id)}">${esc(g.name)}</option>`).join('');
   sel.value=String(currentGuildId);
+  currentGuildPermissions=(guilds.find(g=>String(g.guild_id)===String(currentGuildId))||{}).permissions||{};
+  applyWebsiteTabPermissions();
   sel.hidden=false;
- }catch(_){sel.hidden=true}
+ }catch(error){sel.hidden=true;throw error}
 }
-$('guildSelect').addEventListener('change',e=>{
+$('guildSelect').addEventListener('change',async e=>{
  currentGuildId=e.target.value;
  safe.set('eurp_manager_guild',currentGuildId);
- switchView(document.querySelector('.tab.active')?.dataset.view||'overview');
+ await loadGuildPicker();
+ const active=document.querySelector('.tab.active')?.dataset.view||'overview';
+ switchView(active==='overview'||document.querySelector(`.tab[data-view="${active}"]`)?.hidden? 'overview':active);
 });
+function applyWebsiteTabPermissions(){
+ document.querySelectorAll('.tab[data-permission]').forEach(tab=>{tab.hidden=!currentGuildPermissions[tab.dataset.permission]});
+ document.querySelectorAll('.tab[data-master-only]').forEach(tab=>{tab.hidden=!state.user?.is_master});
+ const active=document.querySelector('.tab.active');if(active?.hidden)switchView('overview');
+}
 async function start(){
  showPanel();
  $('welcome').textContent='Verbindung wird hergestellt …';
  const me=await api('/api/auth/me');
- if(!me.is_master){await logout(true);throw new Error('Kein Zugriff. Das Dashboard ist nur für den Bot-Entwickler freigegeben.')}
  state.user=me;
  $('welcome').textContent='Angemeldet als '+(me.username||'Discord-Nutzer')+' · sichere Bot-Verbindung';
  if(me.avatar_url){$('avatar').src=me.avatar_url;$('avatar').hidden=false}
@@ -1234,7 +1304,7 @@ async function loadAiKnowledge(){
  const root=$('aiKnowledgeList');if(!root)return;
  root.innerHTML=loadingHtml();
  try{
-  const d=await api('/api/ai/knowledge/channels');
+  const d=await api('/api/ai/knowledge/channels?guild_id='+encodeURIComponent(currentGuildId));
   aiKnowledgeRows=d.channels||[];
   renderAiKnowledge(d.limit||200);
  }catch(e){root.innerHTML=emptyHtml(e.message,true);$('aiKnowledgeStats').innerHTML=''}
@@ -1387,6 +1457,7 @@ function switchView(v){
  if(v==='ai-knowledge')loadAiKnowledge();
  if(v==='teamliste')loadTeamliste();
  if(v==='role-permissions')loadRolePermissions();
+ if(v==='website-permissions')loadWebsitePermissions();
  if(v==='servers')loadServers();
 }
 
