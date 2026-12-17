@@ -435,10 +435,9 @@ kbd{position:absolute;right:11px;top:50%;transform:translateY(-50%);font-size:10
    <button class="btn" id="rolePermissionsReload" type="button">↻ Aktualisieren</button>
   </div>
   <div class="tile" style="display:block;margin-bottom:14px">
-   <label style="display:block;font-size:12px;font-weight:800;margin-bottom:8px">Discord-Rollen auswählen</label>
-   <select id="rolePermissionsRole" multiple data-all size="8" style="width:100%;min-height:190px"><option value="">Rollen werden geladen …</option></select>
-   <p class="note">Wähle eine oder mehrere Rollen mit Häkchen aus. Die Einstellungen unten werden beim Speichern auf alle ausgewählten Rollen übertragen. Wenn mehrere Rollen unterschiedliche Einstellungen haben, werden zunächst die Einstellungen der zuerst ausgewählten Rolle angezeigt.</p>
-   <p class="note">Eine Berechtigung wird erst aktiv, wenn du sie für mindestens eine Rolle ausdrücklich auf „Erlaubt“ setzt. Wenn für einen Befehl eine Rollenregel existiert, reicht eine passende erlaubte Rolle des Mitglieds.</p>
+   <label style="display:block;font-size:12px;font-weight:800;margin-bottom:8px">Discord-Rolle auswählen</label>
+   <select id="rolePermissionsRole" multiple data-all style="width:100%"><option value="">Rollen werden geladen …</option></select>
+   <p class="note">Du kannst mehrere Rollen anhaken. Die angezeigten Einstellungen stammen von der zuerst ausgewählten Rolle. Beim Speichern werden die angezeigten Berechtigungen auf alle ausgewählten Rollen übertragen. Nicht ausgewählte Rollen bleiben unverändert. Eine Berechtigung wird erst aktiv, wenn du sie für mindestens eine Rolle ausdrücklich auf „Erlaubt“ setzt.</p>
   </div>
   <div id="rolePermissionsEditor"><div class="empty">Wähle eine Rolle aus.</div></div>
   <div class="row" style="justify-content:flex-end;margin-top:16px">
@@ -926,60 +925,67 @@ async function bulkAction(action){
  await loadVerify();
 }
 
-function selectedRolePermissionIds(){return [...$('rolePermissionsRole').selectedOptions].map(option=>String(option.value)).filter(Boolean)}
+function selectedRolePermissionIds(){
+ return [...$('rolePermissionsRole').selectedOptions].filter(option=>option.value).map(option=>String(option.value));
+}
 async function loadRolePermissions(){
  const editor=$('rolePermissionsEditor'),select=$('rolePermissionsRole'),save=$('rolePermissionsSave');
  editor.innerHTML=loadingHtml();save.disabled=true;
  try{
   rolePermissionData=await api('/api/guilds/'+currentGuildId+'/role-permissions');
-  const roles=rolePermissionData.roles||[];const previous=new Set(selectedRolePermissionIds());
+  const roles=rolePermissionData.roles||[];
+  const previous=new Set(selectedRolePermissionIds());
   select.innerHTML=roles.map(r=>`<option value="${esc(r.role_id)}"${previous.has(String(r.role_id))?' selected':''}>${esc(r.name)}</option>`).join('')||'<option value="" disabled>Keine sichtbaren Rollen gefunden</option>';
-  if(!selectedRolePermissionIds().length&&roles.length)select.options[0].selected=true;
+  if(!select.selectedOptions.length&&roles.length)select.options[0].selected=true;
   if(typeof select.sync==='function')select.sync();
   renderRolePermissionEditor();
  }catch(e){editor.innerHTML=emptyHtml(e.message,true);toast(e.message,true)}
 }
 function renderRolePermissionEditor(){
- const roleIds=selectedRolePermissionIds();const editor=$('rolePermissionsEditor');
+ const roleIds=selectedRolePermissionIds(),editor=$('rolePermissionsEditor');
  if(!roleIds.length){editor.innerHTML=emptyHtml('Wähle mindestens eine Rolle aus.');$('rolePermissionsSave').disabled=true;return}
  const entry=(rolePermissionData.role_permissions||{})[String(roleIds[0])]||{};
  const modules=entry.modules||{},commands=entry.commands||{};
- let html=`<p class="note" style="margin-bottom:12px">${roleIds.length} Rolle(n) ausgewählt. Änderungen gelten beim Speichern für alle diese Rollen.</p>`;
+ let html='';
+ if(roleIds.length>1){
+  const firstRole=(rolePermissionData.roles||[]).find(r=>String(r.role_id)===String(roleIds[0]));
+  html+=`<p class="note">Gemeinsame Bearbeitung für ${roleIds.length} Rollen. Ausgangswerte: ${esc(firstRole?.name||'erste ausgewählte Rolle')}.</p>`;
+ }
  for(const group of ROLE_PERMISSION_MODULES){
   html+=`<div class="tile" style="display:block;margin-bottom:12px"><div class="row" style="align-items:center;justify-content:space-between;gap:12px"><b>${esc(group.label)}</b>${roleRuleSelect('modules',group.key,roleRuleValue(modules,group.key))}</div><div style="display:grid;gap:8px;margin-top:12px">`;
   for(const [key,label] of group.commands){html+=`<div class="row" style="justify-content:space-between;align-items:center;gap:12px;border-top:1px solid var(--line);padding-top:8px"><span style="font-size:12px">${esc(label)}</span>${roleRuleSelect('commands',key,roleRuleValue(commands,key))}</div>`}
   html+='</div></div>';
  }
- html+=`<div class="tile" style="display:block;margin-bottom:12px"><div class="row" style="justify-content:space-between;align-items:center"><b>🛡️ Sicherheit, Backup & Restore</b><span class="pill bad">Nur BotDev</span></div><p class="note">Diese Funktionen sind unabhängig von der ausgewählten Rolle ausschließlich für die feste BotDev-ID freigegeben.</p></div>`;
+ html+=`<div class="tile" style="display:block;margin-bottom:12px"><div class="row" style="justify-content:space-between;align-items:center"><b>🛡️ Sicherheit, Backup & Restore</b><span class="pill bad">Nur BotDev</span></div><p class="note">Diese Funktionen sind unabhängig von den ausgewählten Rollen ausschließlich für die feste BotDev-ID freigegeben.</p></div>`;
  editor.innerHTML=html;$('rolePermissionsSave').disabled=false;
 }
 async function saveRolePermissions(){
- const roleIds=selectedRolePermissionIds();if(!roleIds.length){toast('Bitte mindestens eine Discord-Rolle anhaken.',true);return}
- const currentPermissions={};
+ const roleIds=selectedRolePermissionIds();
+ if(!roleIds.length){toast('Bitte mindestens eine Discord-Rolle auswählen.',true);return}
+ const edits=[];
  document.querySelectorAll('#rolePermissionsEditor [data-role-rule-area]').forEach(el=>{
-  const area=el.dataset.roleRuleArea,key=el.dataset.roleRuleKey,value=el.value;
-  (currentPermissions[area]??={})[key]=value;
+  edits.push({area:el.dataset.roleRuleArea,key:el.dataset.roleRuleKey,value:el.value});
  });
  const button=$('rolePermissionsSave');button.disabled=true;
- let saved=0;const errors=[];
+ let saved=0;
  try{
   for(const roleId of roleIds){
    const current=(rolePermissionData.role_permissions||{})[String(roleId)]||{};
-   const permissions={commands:{...(current.commands||{})},modules:{...(current.modules||{})},website:{...(current.website||{})}};
-   for(const area of ['commands','modules']){
-    for(const [key,value] of Object.entries(currentPermissions[area]||{})){
-     if(value==='inherit')delete permissions[area][key];else permissions[area][key]=value==='allow';
-    }
+   const permissions={...current,commands:{...(current.commands||{})},modules:{...(current.modules||{})},website:{...(current.website||{})}};
+   for(const edit of edits){
+    if(edit.value==='inherit')delete permissions[edit.area][edit.key];
+    else permissions[edit.area][edit.key]=edit.value==='allow';
    }
-   try{
-    await api('/api/guilds/'+currentGuildId+'/role-permissions',{method:'POST',body:JSON.stringify({role_id:roleId,permissions})});
-    saved++;
-   }catch(e){errors.push('Rolle '+roleId+': '+e.message)}
+   await api('/api/guilds/'+currentGuildId+'/role-permissions',{method:'POST',body:JSON.stringify({role_id:roleId,permissions})});
+   saved++;
   }
-  if(errors.length){toast(`${saved} von ${roleIds.length} Rollen gespeichert. Fehler: ${errors[0]}`,true)}
-  else{toast(`${saved} Rollenberechtigungen gespeichert.`)}
+  toast('Berechtigungen für '+saved+' Rollen gespeichert.');
   await loadRolePermissions();
- }catch(e){toast(e.message,true);button.disabled=false}
+ }catch(e){
+  toast(saved?`Teilweise gespeichert: ${saved} von ${roleIds.length} Rollen. Fehler: ${e.message}`:e.message,true);
+  button.disabled=false;
+  await loadRolePermissions();
+ }
 }
 $('rolePermissionsReload').addEventListener('click',loadRolePermissions);
 $('rolePermissionsRole').addEventListener('change',renderRolePermissionEditor);
