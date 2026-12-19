@@ -306,8 +306,9 @@ kbd{position:absolute;right:11px;top:50%;transform:translateY(-50%);font-size:10
 <button class="tab" type="button" data-view="bewerbungen" data-permission="bewerbungen">📨 Bewerbungen</button>
 <button class="tab" type="button" data-view="kuendigungen" data-permission="kuendigungen">📝 Kündigungen</button>
 <button class="tab" type="button" data-view="teamliste" data-permission="teamliste">👥 Teamliste</button>
-<button class="tab" type="button" data-view="role-permissions" data-master-only="1">🔐 Rollenrechte</button>
-<button class="tab" type="button" data-view="website-permissions" data-master-only="1">🌐 Webseitenrechte</button>
+<button class="tab" type="button" data-view="giveaways" data-permission="giveaways">🎉 Giveaways</button>
+<button class="tab" type="button" data-view="role-permissions" data-permission-tab-only="1">🔐 Rollenrechte</button>
+<button class="tab" type="button" data-view="website-permissions" data-permission-tab-only="1">🌐 Webseitenrechte</button>
 <button class="tab" type="button" data-view="servers" data-master-only="1">➕ Server</button>
 <button class="tab" type="button" data-view="ai-knowledge" data-permission="ai_knowledge">🧠 KI-Wissen</button>
 </nav>
@@ -426,6 +427,22 @@ kbd{position:absolute;right:11px;top:50%;transform:translateY(-50%);font-size:10
   <div class="card-head"><div><h2>➕ Server verwalten</h2><p>Nur freigegebene Server dürfen den Bot behalten. Gib zuerst die Server-ID frei und lade den Bot danach über den Link ein. Nicht freigegebene Server verlässt der Bot sofort.</p></div><button class="btn" id="serversReload" type="button">↻ Aktualisieren</button></div>
   <div class="tile" style="display:block;margin-bottom:14px"><b>Neuen Server freigeben</b><div class="row" style="margin-top:10px;gap:10px"><input id="serverNewId" inputmode="numeric" placeholder="Server-ID" style="flex:1;min-width:200px"><button class="btn primary" id="serverAdd" type="button">Freigeben</button></div></div>
   <div id="serverList" class="grid2"></div>
+ </article>
+</section>
+
+<section class="view" id="view-giveaways">
+ <article class="card">
+  <div class="card-head"><div><h2>🎉 Giveaway-Verwaltung</h2><p>Giveaways planen, starten und Teilnehmer sowie Gewinner einsehen.</p></div><button class="btn" id="giveawaysReload" type="button">↻ Aktualisieren</button></div>
+  <form id="giveawayForm" class="tile" style="display:grid;gap:12px">
+   <div><label>Titel</label><input id="giveawayTitle" maxlength="256" required placeholder="z. B. 1.000 Robux Giveaway"></div>
+   <div><label>Kurzer Beschreibungstext</label><textarea id="giveawayDescription" maxlength="4000" rows="3" placeholder="Was gibt es zu gewinnen?"></textarea></div>
+   <div><label>Discord-Kanal</label><select id="giveawayChannel" required></select></div>
+   <div class="grid2"><div><label>Startzeit</label><input id="giveawayStart" type="datetime-local" required><button class="btn" id="giveawayStartNow" type="button" style="margin-top:6px">▶ Sofort starten</button></div><div><label>Endzeit</label><input id="giveawayEnd" type="datetime-local" required></div></div>
+   <div><label>Anzahl Gewinner</label><input id="giveawayWinners" type="number" min="1" max="20" value="1" required></div>
+   <button class="btn primary" type="submit">🎉 Giveaway erstellen</button>
+   <p class="note">Zeiten werden in Europe/Berlin eingegeben. Gewinner der letzten zwei beendeten Giveaways erhalten bei den nächsten beiden Ziehungen halbes Losgewicht.</p>
+  </form>
+  <div id="giveawayList" style="display:grid;gap:12px;margin-top:16px"><div class="empty">Giveaways werden geladen …</div></div>
  </article>
 </section>
 
@@ -661,7 +678,7 @@ let toastTimer=null;
 let rolePermissionData={roles:[],role_permissions:{}};
 let currentWebsitePermissions={};
 const ROLE_PERMISSION_WEBSITE=[
- ['status','Bot-Status ändern'],['tickets','Tickets und Ticket-Einstellungen verwalten'],['verify','Verify-Verwaltung'],['bewerbungen','Bewerbungen und Stellen verwalten'],['kuendigungen','Team-Kündigungen verwalten'],['teamliste','Teamliste und Profile verwalten'],['ai','KI-Kanäle und Chat-Einstellungen verwalten'],['ai_knowledge','KI-Wissensübersicht ansehen'],['config','Serverkonfiguration bearbeiten'],['say','Nachrichten in Discord-Kanäle senden'],['dm','Direktnachrichten über den Bot senden'],['audit','Audit-Protokolle ansehen']
+ ['status','Bot-Status ändern'],['tickets','Tickets und Ticket-Einstellungen verwalten'],['verify','Verify-Verwaltung'],['bewerbungen','Bewerbungen und Stellen verwalten'],['kuendigungen','Team-Kündigungen verwalten'],['teamliste','Teamliste und Profile verwalten'],['ai','KI-Kanäle und Chat-Einstellungen verwalten'],['ai_knowledge','KI-Wissensübersicht ansehen'],['config','Serverkonfiguration bearbeiten'],['say','Nachrichten in Discord-Kanäle senden'],['dm','Direktnachrichten über den Bot senden'],['giveaways','Giveaways verwalten'],['audit','Audit-Protokolle ansehen']
 ];
 const ROLE_PERMISSION_MODULES=[
  {key:'say_dm',label:'Nachrichten',commands:[['dm','Direktnachrichten senden'],['say','Nachricht in Kanal senden']]},
@@ -948,6 +965,21 @@ async function bulkAction(action){
  await loadVerify();
 }
 
+function localDateToUnix(value){const d=new Date(value);if(!value||Number.isNaN(d.getTime()))throw new Error('Bitte gültige Start- und Endzeiten auswählen.');return Math.floor(d.getTime()/1000)}
+async function loadGiveaways(){
+ const list=$('giveawayList'),channel=$('giveawayChannel');
+ try{
+  const data=await api('/api/guilds/'+currentGuildId+'/giveaways');
+  const channels=data.channels||[];
+  if(channels.length)channel.innerHTML=channels.filter(c=>c.type==='text'||c.type===0||c.type==='GUILD_TEXT').map(c=>`<option value="${esc(c.id||c.channel_id)}">#${esc(c.name)}</option>`).join('');
+  const entries=data.giveaways||[];
+  list.innerHTML=entries.map(g=>`<div class="tile" style="display:block"><div class="row" style="justify-content:space-between;align-items:center"><b>🎁 ${esc(g.title)}</b><span class="pill ${g.status==='ended'?'good':'warn'}">${g.status==='ended'?'Beendet':g.status==='active'?'Läuft':'Geplant'}</span></div><p>${esc(g.description||'')}</p><p class="note">Teilnehmer: ${(g.participants||[]).length} · Gewinner: ${(g.winners||[]).length}/${g.winner_count} · Ende: ${new Date(Number(g.end_at)*1000).toLocaleString('de-DE')}</p><details><summary>Teilnehmer anzeigen</summary><p>${(g.participant_details||[]).sort((a,b)=>b.chance_percent-a.chance_percent).map(u=>`<span class="pill">${esc(u.name)} (${esc(u.id)}) · ${Number(u.chance_percent).toLocaleString('de-DE')}%${u.reduced_chance?' · reduzierte Chance':''}</span>`).join(' ')||'Noch keine Teilnehmer.'}</p></details>${(g.winner_details||[]).length?`<p><b>Gewinner:</b> ${(g.winner_details||[]).map(u=>`<span class="pill good">${esc(u.name)} (${esc(u.id)})</span>`).join(' ')}</p>`:''}</div>`).join('')||'<div class="empty">Noch keine Giveaways vorhanden.</div>';
+ }catch(e){list.innerHTML=emptyHtml(e.message,true)}
+}
+$('giveawaysReload').addEventListener('click',loadGiveaways);
+$('giveawayStartNow').addEventListener('click',()=>{const d=new Date();const local=new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,16);$('giveawayStart').value=local});
+$('giveawayForm').addEventListener('submit',async e=>{e.preventDefault();try{const start=localDateToUnix($('giveawayStart').value),end=localDateToUnix($('giveawayEnd').value);await api('/api/guilds/'+currentGuildId+'/giveaways',{method:'POST',body:JSON.stringify({title:$('giveawayTitle').value,description:$('giveawayDescription').value,channel_id:$('giveawayChannel').value,start_at:start,end_at:end,winner_count:Number($('giveawayWinners').value)})});toast('Giveaway wurde geplant.');$('giveawayForm').reset();await loadGiveaways()}catch(err){toast(err.message,true)}});
+
 function selectedRolePermissionIds(){
  return [...$('rolePermissionsRole').selectedOptions].filter(option=>option.value).map(option=>String(option.value));
 }
@@ -1095,6 +1127,7 @@ $('guildSelect').addEventListener('change',async e=>{
 function applyWebsiteTabPermissions(){
  document.querySelectorAll('.tab[data-permission]').forEach(tab=>{tab.hidden=!currentGuildPermissions[tab.dataset.permission]});
  document.querySelectorAll('.tab[data-master-only]').forEach(tab=>{tab.hidden=!state.user?.is_master});
+ document.querySelectorAll('.tab[data-permission-tab-only]').forEach(tab=>{tab.hidden=!currentGuildPermissions.permission_tabs});
  const active=document.querySelector('.tab.active');if(active?.hidden)switchView('overview');
 }
 async function start(){
@@ -1456,6 +1489,7 @@ function switchView(v){
  if(v==='kuendigungen')loadKuendigungen();
  if(v==='ai-knowledge')loadAiKnowledge();
  if(v==='teamliste')loadTeamliste();
+ if(v==='giveaways')loadGiveaways();
  if(v==='role-permissions')loadRolePermissions();
  if(v==='website-permissions')loadWebsitePermissions();
  if(v==='servers')loadServers();
