@@ -23,10 +23,10 @@
 .tm input[type=url]{background:#0b1017;border:1px solid var(--line2);border-radius:10px;color:var(--text);padding:12px 13px;font:inherit}
 @media(max-width:600px){.tm .grid2{grid-template-columns:1fr!important}}
 .tm[open]{border-color:#be9b53}
-.giveaway-form{display:grid;gap:14px;padding:18px;background:var(--panel);border:1px solid var(--line);border-radius:14px}
+.giveaway-form{display:grid;gap:14px;padding:16px;background:var(--panel);border:1px solid var(--line);border-radius:14px}
 .giveaway-field{display:grid;gap:7px;min-width:0}
 .giveaway-field>label{font-size:12px;font-weight:800;color:#dce3ed}
-.giveaway-field input,.giveaway-field select,.giveaway-field textarea{width:100%;min-width:0;background:#0b1017;border:1px solid var(--line2);border-radius:10px;color:var(--text);padding:12px 13px;font:inherit;font-size:13px;outline:none;transition:border-color .15s,box-shadow .15s}
+.giveaway-field input,.giveaway-field select,.giveaway-field textarea{display:block;width:100%;min-width:0;background:#0b1017;border:1px solid var(--line2);border-radius:10px;color:var(--text);padding:12px 13px;font:inherit;font-size:13px;outline:none;transition:border-color .15s,box-shadow .15s}
 .giveaway-field textarea{resize:vertical;min-height:88px;line-height:1.55}
 .giveaway-field input:focus,.giveaway-field select:focus,.giveaway-field textarea:focus{border-color:var(--green);box-shadow:0 0 0 3px #4ade8019}
 .giveaway-time-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
@@ -458,7 +458,7 @@ kbd{position:absolute;right:11px;top:50%;transform:translateY(-50%);font-size:10
 <section class="view" id="view-giveaways">
  <article class="card">
   <div class="card-head"><div><h2>🎉 Giveaway-Verwaltung</h2><p>Giveaways planen, Teilnehmer einsehen und Gewinner verwalten.</p></div><button class="btn" id="giveawaysReload" type="button">↻ Aktualisieren</button></div>
-  <form id="giveawayForm" class="giveaway-form">
+  <form id="giveawayForm" class="tile giveaway-form">
    <div class="giveaway-field"><label for="giveawayTitle">Titel</label><input id="giveawayTitle" maxlength="256" required placeholder="z. B. 1.000 Robux Giveaway"></div>
    <div class="giveaway-field"><label for="giveawayDescription">Kurzer Beschreibungstext</label><textarea id="giveawayDescription" maxlength="4000" rows="3" placeholder="Was gibt es zu gewinnen?"></textarea></div>
    <div class="giveaway-field"><label for="giveawayChannel">Discord-Kanal</label><select id="giveawayChannel" required></select></div>
@@ -497,9 +497,9 @@ kbd{position:absolute;right:11px;top:50%;transform:translateY(-50%);font-size:10
    <button class="btn" id="websitePermissionsReload" type="button">↻ Aktualisieren</button>
   </div>
   <div class="tile" style="display:block;margin-bottom:14px">
-   <label style="display:block;font-size:12px;font-weight:800;margin-bottom:8px">Discord-Rollen auswählen</label>
+   <label style="display:block;font-size:12px;font-weight:800;margin-bottom:8px">Festgelegte Discord-Rollen auswählen</label>
    <select id="websitePermissionsRole" multiple data-all style="width:100%"><option value="">Rollen werden geladen …</option></select>
-   <p class="note">Mehrere Rollen gleichzeitig auswählen. Als Ausgangswerte dienen die Einstellungen der zuerst ausgewählten Rolle. Beim Speichern werden nur die angezeigten Website-Rechte auf die ausgewählten Rollen übertragen. BotDev-only-Bereiche bleiben gesperrt.</p>
+   <p class="note">Angezeigt werden ausschließlich die festgelegten Rollen Leitungsebene und Kugelfisch. Mehrere Rollen gleichzeitig auswählen. Beim Speichern werden nur die ausgewählten Rollen geändert. Serverinhaber, Projektinhaber und BotDev sind über ihre festgelegten Discord-IDs zusätzlich berücksichtigt. BotDev-only-Bereiche bleiben gesperrt.</p>
   </div>
   <div id="websitePermissionsEditor"><div class="empty">Wähle mindestens eine Rolle aus.</div></div>
   <div class="row" style="justify-content:flex-end;margin-top:16px"><button class="btn primary" id="websitePermissionsSave" type="button" disabled>Website-Rechte speichern</button></div>
