@@ -332,7 +332,7 @@ kbd{position:absolute;right:11px;top:50%;transform:translateY(-50%);font-size:10
 <button class="tab" type="button" data-view="kuendigungen" data-permission="kuendigungen">📝 Kündigungen</button>
 <button class="tab" type="button" data-view="teamliste" data-permission="teamliste">👥 Teamliste</button>
 <button class="tab" type="button" data-view="giveaways" data-permission="giveaways">🎉 Giveaways</button>
-<button class="tab" type="button" data-view="activity" data-master-only="1">📋 Activity-Check</button>
+<button class="tab" type="button" data-view="activity" data-permission="activity_view">📋 Activity-Check</button>
 <button class="tab" type="button" data-view="audit" data-master-only="1">🧾 Audit-Log</button>
 <button class="tab" type="button" data-view="teammeeting" data-master-only="1">🗓️ Teammeeting</button>
 <button class="tab" type="button" data-view="role-permissions" data-permission-tab-only="1">🔐 Rollenrechte</button>
@@ -461,6 +461,7 @@ kbd{position:absolute;right:11px;top:50%;transform:translateY(-50%);font-size:10
 <section class="view" id="view-activity">
  <article class="card">
   <div class="card-head"><div><h2>📋 Activity-Check</h2><p>Einmal pro Woche zu einer zufälligen Zeit. Wer nicht innerhalb der Frist per Button bestätigt, erhält automatisch eine Warnung.</p></div><button class="btn" id="activityReload" type="button">↻ Aktualisieren</button></div>
+  <div id="activityEinsichtBox" class="tile" style="display:none;margin-bottom:14px"><label class="row" style="gap:10px;margin:4px 0"><input id="activityEinsicht" type="checkbox" style="width:18px;height:18px"><span><b>Leitungsebene darf den Activity-Check einsehen</b><small class="note" style="display:block">Nur ansehen, ändern kann nur der Bot-Entwickler.</small></span></label></div>
   <div id="activityRunning" class="tile" style="display:block;margin-bottom:14px"><div class="empty">Laufende Checks werden geladen …</div></div>
   <div id="activityStatus" class="tile" style="display:block;margin-bottom:14px"><div class="empty">Status wird geladen …</div></div>
   <div class="tile" style="display:block;margin-bottom:14px"><label class="row" style="gap:10px;margin:4px 0"><input id="activityEnabled" type="checkbox" style="width:18px;height:18px"><span><b>Activity-Check aktivieren</b><small class="note" style="display:block">Wenn aus, werden keine neuen Checks gestartet. Ein laufender Check wird trotzdem noch ausgewertet.</small></span></label></div>
@@ -1062,13 +1063,17 @@ async function loadActivity(){
   $('activityHours').value=Number(s.hours||24);
   $('activityPing').checked=s.ping_roles!==false;
   fillMultiSelect('activityRoles',d.roles||[],(s.role_ids||[]).map(String),'role');
+  const canEdit=!!d.can_edit;
+  $('activityEinsichtBox').style.display=canEdit?'block':'none';
+  $('activityEinsicht').checked=!!d.leitung_einsicht;
+  ['activityEnabled','activityHours','activityPing','activityRoles','activityChannel','activitySave','activityStart'].forEach(i=>{$(i).disabled=!canEdit});
   const defCh=String(d.default_channel_id||'1534440532015579292');
   const chList=d.channels||[];
   const chHas=chList.some(c=>String(c.id)===String(s.channel_id));
   $('activityChannel').innerHTML=`<option value=""${chHas?'':' selected'}>Standardkanal (${esc(defCh)})</option>`+chList.map(c=>`<option value="${esc(c.id)}"${String(c.id)===String(s.channel_id)?' selected':''}>#${esc(c.name)}</option>`).join('');
   const fmt=t=>new Date(Number(t)*1000).toLocaleString('de-DE',{timeZone:'Europe/Berlin'});
   const run=d.running||[];
-  $('activityRunning').innerHTML=run.length?'<b>Laufende Activity-Checks</b>'+run.map(r=>`<div class="tile" style="display:block;margin-top:10px"><b>${esc(r.guild_name)}</b> · ${r.confirmed}/${r.total} bestätigt · Frist bis ${esc(fmt(r.end_at))}${r.forced?' · manuell gestartet':''}<div class="note" style="margin:6px 0">Rollen: ${(r.roles||[]).map(x=>esc(x.name)).join(', ')||'–'}</div><div class="row" style="gap:10px"><a class="btn sm" href="${esc(r.url)}" target="_blank" rel="noopener">In Discord öffnen</a><button class="btn sm" type="button" data-activity-resend="${esc(r.guild_id)}">📨 Nachricht erneut senden</button></div></div>`).join(''):'<b>Laufende Activity-Checks</b><div class="empty" style="margin-top:8px">Aktuell läuft kein Activity-Check.</div>';
+  $('activityRunning').innerHTML=run.length?'<b>Laufende Activity-Checks</b>'+run.map(r=>`<div class="tile" style="display:block;margin-top:10px"><b>${esc(r.guild_name)}</b> · ${r.confirmed}/${r.total} bestätigt · Frist bis ${esc(fmt(r.end_at))}${r.forced?' · manuell gestartet':''}<div class="note" style="margin:6px 0">Rollen: ${(r.roles||[]).map(x=>esc(x.name)).join(', ')||'–'}</div><div class="row" style="gap:10px"><a class="btn sm" href="${esc(r.url)}" target="_blank" rel="noopener">In Discord öffnen</a>${canEdit?`<button class="btn sm" type="button" data-activity-resend="${esc(r.guild_id)}">📨 Nachricht erneut senden</button>`:''}</div></div>`).join(''):'<b>Laufende Activity-Checks</b><div class="empty" style="margin-top:8px">Aktuell läuft kein Activity-Check.</div>';
   const parts=[];
   if(d.current)parts.push(`<p><b>Läuft gerade:</b> ${d.current.confirmed}/${d.current.total} bestätigt · Frist bis ${esc(fmt(d.current.end_at))}</p>`);
   else if(!s.enabled)parts.push('<p><b>Status:</b> Ausgeschaltet</p>');
@@ -1094,6 +1099,9 @@ $('activityRunning').addEventListener('click',async e=>{
  if(!await ask('Nachricht erneut senden','Der Bot sendet die Activity-Check-Nachricht neu und löscht die alte. Der Check läuft weiter.','Neu senden'))return;
  b.disabled=true;
  try{const r=await api('/api/guilds/'+b.dataset.activityResend+'/activity-check/resend',{method:'POST',body:'{}'});toast(r.message||'Nachricht neu gesendet.');await loadActivity()}catch(err){toast(err.message,true);b.disabled=false}
+});
+$('activityEinsicht').addEventListener('change',async e=>{
+ try{await api('/api/guilds/'+currentGuildId+'/activity-check/einsicht',{method:'POST',body:JSON.stringify({enabled:e.target.checked})});toast(e.target.checked?'Leitung darf einsehen.':'Einsicht für Leitung gesperrt.')}catch(err){toast(err.message,true);e.target.checked=!e.target.checked}
 });
 $('activityReload').addEventListener('click',loadActivity);$('activitySave').addEventListener('click',saveActivity);$('activityStart').addEventListener('click',startActivity);
 let auditEntries=[];
