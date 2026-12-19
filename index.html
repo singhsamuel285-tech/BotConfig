@@ -1257,10 +1257,9 @@ $('guildSelect').addEventListener('change',async e=>{
 });
 function applyWebsiteTabPermissions(){
   const userId=String(state.user?.id||state.user?.user_id||'');
-  const fixedWebsiteAccess=WEBSITE_PERMISSION_ALLOWED_USER_IDS.has(userId);
   document.querySelectorAll('.tab[data-permission]').forEach(tab=>{tab.hidden=!currentGuildPermissions[tab.dataset.permission]});
   document.querySelectorAll('.tab[data-master-only]').forEach(tab=>{tab.hidden=!state.user?.is_master});
-  document.querySelectorAll('.tab[data-permission-tab-only]').forEach(tab=>{tab.hidden=!(currentGuildPermissions.permission_tabs||fixedWebsiteAccess)});
+  document.querySelectorAll('.tab[data-permission-tab-only]').forEach(tab=>{tab.hidden=!currentGuildPermissions.permission_tabs});
   const active=document.querySelector('.tab.active');if(active?.hidden)switchView('overview');
 }
 async function start(){
