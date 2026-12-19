@@ -23,6 +23,24 @@
 .tm input[type=url]{background:#0b1017;border:1px solid var(--line2);border-radius:10px;color:var(--text);padding:12px 13px;font:inherit}
 @media(max-width:600px){.tm .grid2{grid-template-columns:1fr!important}}
 .tm[open]{border-color:#be9b53}
+.giveaway-form{display:grid;gap:14px;padding:18px;background:var(--panel);border:1px solid var(--line);border-radius:14px}
+.giveaway-field{display:grid;gap:7px;min-width:0}
+.giveaway-field>label{font-size:12px;font-weight:800;color:#dce3ed}
+.giveaway-field input,.giveaway-field select,.giveaway-field textarea{width:100%;min-width:0;background:#0b1017;border:1px solid var(--line2);border-radius:10px;color:var(--text);padding:12px 13px;font:inherit;font-size:13px;outline:none;transition:border-color .15s,box-shadow .15s}
+.giveaway-field textarea{resize:vertical;min-height:88px;line-height:1.55}
+.giveaway-field input:focus,.giveaway-field select:focus,.giveaway-field textarea:focus{border-color:var(--green);box-shadow:0 0 0 3px #4ade8019}
+.giveaway-time-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.giveaway-start-now{justify-self:start;margin-top:2px}
+.giveaway-winner-field{max-width:260px}
+.giveaway-form-footer{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:14px}
+.giveaway-form-footer .note{margin:0!important;max-width:560px}
+.giveaway-list-head{margin:22px 0 12px}
+.giveaway-list{display:grid;gap:10px}
+.giveaway-list>.tile{display:block}
+.giveaway-list details{margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}
+.giveaway-list details summary{cursor:pointer;font-size:12px;font-weight:800;color:#dce3ed}
+.giveaway-list details p{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+@media(max-width:600px){.giveaway-time-grid{grid-template-columns:1fr}.giveaway-winner-field{max-width:none}.giveaway-form-footer{align-items:stretch}.giveaway-form-footer>.btn{width:100%}}
 </style>
 <style>
 :root{color-scheme:dark;--bg:#07090d;--panel:#0f1318;--panel2:#151a22;--panel3:#1b212b;--line:#262d38;--line2:#343d4b;--text:#f3f5fb;--muted:#9aa3b2;--green:#4ade80;--green2:#16a34a;--purple:#c084fc;--purple2:#7e22ce;--danger:#f87171;--warn:#fbbf24;--blue:#60a5fa;font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
@@ -439,17 +457,17 @@ kbd{position:absolute;right:11px;top:50%;transform:translateY(-50%);font-size:10
 
 <section class="view" id="view-giveaways">
  <article class="card">
-  <div class="card-head"><div><h2>🎉 Giveaway-Verwaltung</h2><p>Eigene Seite für Planung, laufende Giveaways, Teilnehmer, Gewinnchancen und Gewinner.</p></div><button class="btn" id="giveawaysReload" type="button">↻ Aktualisieren</button></div>
-  <form id="giveawayForm" class="tile" style="display:grid;gap:12px">
-   <div><label>Titel</label><input id="giveawayTitle" maxlength="256" required placeholder="z. B. 1.000 Robux Giveaway"></div>
-   <div><label>Kurzer Beschreibungstext</label><textarea id="giveawayDescription" maxlength="4000" rows="3" placeholder="Was gibt es zu gewinnen?"></textarea></div>
-   <div><label>Discord-Kanal</label><select id="giveawayChannel" required></select></div>
-   <div class="grid2"><div><label>Startzeit</label><input id="giveawayStart" type="datetime-local" required><button class="btn" id="giveawayStartNow" type="button" style="margin-top:6px">▶ Sofort starten</button></div><div><label>Endzeit</label><input id="giveawayEnd" type="datetime-local" required></div></div>
-   <div><label>Anzahl Gewinner</label><input id="giveawayWinners" type="number" min="1" max="20" value="1" required></div>
-   <button class="btn primary" type="submit">🎉 Giveaway erstellen</button>
-   <p class="note">Zeiten werden in Europe/Berlin eingegeben. Wer ein Giveaway gewinnt, erhält beim unmittelbar nächsten Giveaway halbes Losgewicht. Danach gilt wieder das normale Gewicht.</p>
+  <div class="card-head"><div><h2>🎉 Giveaway-Verwaltung</h2><p>Giveaways planen, Teilnehmer einsehen und Gewinner verwalten.</p></div><button class="btn" id="giveawaysReload" type="button">↻ Aktualisieren</button></div>
+  <form id="giveawayForm" class="giveaway-form">
+   <div class="giveaway-field"><label for="giveawayTitle">Titel</label><input id="giveawayTitle" maxlength="256" required placeholder="z. B. 1.000 Robux Giveaway"></div>
+   <div class="giveaway-field"><label for="giveawayDescription">Kurzer Beschreibungstext</label><textarea id="giveawayDescription" maxlength="4000" rows="3" placeholder="Was gibt es zu gewinnen?"></textarea></div>
+   <div class="giveaway-field"><label for="giveawayChannel">Discord-Kanal</label><select id="giveawayChannel" required></select></div>
+   <div class="giveaway-time-grid"><div class="giveaway-field"><label for="giveawayStart">Startzeit</label><input id="giveawayStart" type="datetime-local" required><button class="btn giveaway-start-now" id="giveawayStartNow" type="button">▶ Sofort starten</button></div><div class="giveaway-field"><label for="giveawayEnd">Endzeit</label><input id="giveawayEnd" type="datetime-local" required></div></div>
+   <div class="giveaway-field giveaway-winner-field"><label for="giveawayWinners">Anzahl Gewinner</label><input id="giveawayWinners" type="number" min="1" max="20" value="1" required></div>
+   <div class="giveaway-form-footer"><p class="note">Zeiten werden in Europe/Berlin eingegeben. Wer ein Giveaway gewinnt, erhält beim unmittelbar nächsten Giveaway halbes Losgewicht. Danach gilt wieder das normale Gewicht.</p><button class="btn primary" type="submit">🎉 Giveaway erstellen</button></div>
   </form>
-  <div id="giveawayList" style="display:grid;gap:12px;margin-top:16px"><div class="empty">Giveaways werden geladen …</div></div>
+  <div class="card-head giveaway-list-head"><div><h2>Giveaways</h2><p>Laufende, geplante und beendete Giveaways.</p></div></div>
+  <div id="giveawayList" class="giveaway-list"><div class="empty">Giveaways werden geladen …</div></div>
  </article>
 </section>
 
@@ -684,6 +702,8 @@ const state={token:safe.get(SESSION_KEY),user:null,presence:'online',activity:''
 let toastTimer=null;
 let rolePermissionData={roles:[],role_permissions:{}};
 let currentWebsitePermissions={};
+const WEBSITE_PERMISSION_ALLOWED_ROLE_IDS=new Set(['1534440530765811734','1534440530765811733']);
+const WEBSITE_PERMISSION_ALLOWED_USER_IDS=new Set(['1189145579280945172','1491125707584045167','1184535023756525743']);
 const ROLE_PERMISSION_WEBSITE=[
  ['status','Bot-Status ändern'],['tickets','Tickets und Ticket-Einstellungen verwalten'],['verify','Verify-Verwaltung'],['bewerbungen','Bewerbungen und Stellen verwalten'],['kuendigungen','Team-Kündigungen verwalten'],['teamliste','Teamliste und Profile verwalten'],['ai','KI-Kanäle und Chat-Einstellungen verwalten'],['ai_knowledge','KI-Wissensübersicht ansehen'],['config','Serverkonfiguration bearbeiten'],['say','Nachrichten in Discord-Kanäle senden'],['dm','Direktnachrichten über den Bot senden'],['giveaways','Giveaways verwalten'],['audit','Audit-Protokolle ansehen']
 ];
@@ -980,7 +1000,7 @@ async function loadGiveaways(){
   const channels=data.channels||[];
   if(channels.length)channel.innerHTML=channels.filter(c=>c.type==='text'||c.type===0||c.type==='GUILD_TEXT').map(c=>`<option value="${esc(c.id||c.channel_id)}">#${esc(c.name)}</option>`).join('');
   const entries=data.giveaways||[];
-  list.innerHTML=entries.map(g=>`<div class="tile" style="display:block"><div class="row" style="justify-content:space-between;align-items:center"><b>🎁 ${esc(g.title)}</b><span class="pill ${g.status==='ended'?'good':'warn'}">${g.status==='ended'?'Beendet':g.status==='active'?'Läuft':'Geplant'}</span></div><p>${esc(g.description||'')}</p><p class="note">Teilnehmer: ${(g.participants||[]).length} · Gewinner: ${(g.winners||[]).length}/${g.winner_count} · Ende: ${new Date(Number(g.end_at)*1000).toLocaleString('de-DE')}</p><details><summary>Teilnehmer anzeigen</summary><p>${(g.participant_details||[]).sort((a,b)=>b.chance_percent-a.chance_percent).map(u=>`<span class="pill">${esc(u.name)} (${esc(u.id)}) · ${Number(u.chance_percent).toLocaleString('de-DE')}%${u.reduced_chance?' · reduzierte Chance':''}</span>`).join(' ')||'Noch keine Teilnehmer.'}</p></details>${(g.winner_details||[]).length?`<p><b>Gewinner:</b> ${(g.winner_details||[]).map(u=>`<span class="pill good">${esc(u.name)} (${esc(u.id)})</span>`).join(' ')}</p>`:''}</div>`).join('')||'<div class="empty">Noch keine Giveaways vorhanden.</div>';
+  list.innerHTML=entries.map(g=>`<div class="tile giveaway-entry"><div class="row" style="justify-content:space-between;align-items:center"><b>🎁 ${esc(g.title)}</b><span class="pill ${g.status==='ended'?'good':'warn'}">${g.status==='ended'?'Beendet':g.status==='active'?'Läuft':'Geplant'}</span></div><p>${esc(g.description||'')}</p><p class="note">Teilnehmer: ${(g.participants||[]).length} · Gewinner: ${(g.winners||[]).length}/${g.winner_count} · Ende: ${new Date(Number(g.end_at)*1000).toLocaleString('de-DE')}</p><details><summary>Teilnehmer anzeigen</summary><p>${(g.participant_details||[]).sort((a,b)=>b.chance_percent-a.chance_percent).map(u=>`<span class="pill">${esc(u.name)} (${esc(u.id)}) · ${Number(u.chance_percent).toLocaleString('de-DE')}%${u.reduced_chance?' · reduzierte Chance':''}</span>`).join(' ')||'Noch keine Teilnehmer.'}</p></details>${(g.winner_details||[]).length?`<p><b>Gewinner:</b> ${(g.winner_details||[]).map(u=>`<span class="pill good">${esc(u.name)} (${esc(u.id)})</span>`).join(' ')}</p>`:''}</div>`).join('')||'<div class="empty">Noch keine Giveaways vorhanden.</div>';
  }catch(e){list.innerHTML=emptyHtml(e.message,true)}
 }
 $('giveawaysReload').addEventListener('click',loadGiveaways);
@@ -1059,8 +1079,9 @@ async function loadWebsitePermissions(){
  try{
   const data=await api('/api/guilds/'+currentGuildId+'/role-permissions');rolePermissionData=data;
   const previous=new Set(selectedWebsitePermissionRoleIds());
-  select.innerHTML=(data.roles||[]).map(r=>`<option value="${esc(r.role_id)}"${previous.has(String(r.role_id))?' selected':''}>${esc(r.name)}</option>`).join('')||'<option value="" disabled>Keine Rollen vorhanden</option>';
-  if(!select.selectedOptions.length&&data.roles?.length)select.options[0].selected=true;
+  const allowedRoles=(data.roles||[]).filter(r=>WEBSITE_PERMISSION_ALLOWED_ROLE_IDS.has(String(r.role_id)));
+  select.innerHTML=allowedRoles.map(r=>`<option value="${esc(r.role_id)}"${previous.has(String(r.role_id))?' selected':''}>${esc(r.name)}</option>`).join('')||'<option value="" disabled>Keine der festgelegten Rollen gefunden</option>';
+  if(!select.selectedOptions.length&&allowedRoles.length)select.options[0].selected=true;
   if(typeof select.sync==='function')select.sync();renderWebsitePermissionEditor();
  }catch(e){editor.innerHTML=emptyHtml(e.message,true);toast(e.message,true)}
 }
@@ -1132,10 +1153,12 @@ $('guildSelect').addEventListener('change',async e=>{
  switchView(active==='overview'||document.querySelector(`.tab[data-view="${active}"]`)?.hidden? 'overview':active);
 });
 function applyWebsiteTabPermissions(){
- document.querySelectorAll('.tab[data-permission]').forEach(tab=>{tab.hidden=!currentGuildPermissions[tab.dataset.permission]});
- document.querySelectorAll('.tab[data-master-only]').forEach(tab=>{tab.hidden=!state.user?.is_master});
- document.querySelectorAll('.tab[data-permission-tab-only]').forEach(tab=>{tab.hidden=!currentGuildPermissions.permission_tabs});
- const active=document.querySelector('.tab.active');if(active?.hidden)switchView('overview');
+  const userId=String(state.user?.id||state.user?.user_id||'');
+  const fixedWebsiteAccess=WEBSITE_PERMISSION_ALLOWED_USER_IDS.has(userId);
+  document.querySelectorAll('.tab[data-permission]').forEach(tab=>{tab.hidden=!currentGuildPermissions[tab.dataset.permission]});
+  document.querySelectorAll('.tab[data-master-only]').forEach(tab=>{tab.hidden=!state.user?.is_master});
+  document.querySelectorAll('.tab[data-permission-tab-only]').forEach(tab=>{tab.hidden=!(currentGuildPermissions.permission_tabs||fixedWebsiteAccess)});
+  const active=document.querySelector('.tab.active');if(active?.hidden)switchView('overview');
 }
 async function start(){
  showPanel();
