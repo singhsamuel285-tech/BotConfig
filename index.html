@@ -332,6 +332,7 @@ kbd{position:absolute;right:11px;top:50%;transform:translateY(-50%);font-size:10
 <button class="tab" type="button" data-view="kuendigungen" data-permission="kuendigungen">📝 Kündigungen</button>
 <button class="tab" type="button" data-view="teamliste" data-permission="teamliste">👥 Teamliste</button>
 <button class="tab" type="button" data-view="giveaways" data-permission="giveaways">🎉 Giveaways</button>
+<button class="tab" type="button" data-view="activity" data-permission="activity">📋 Activity-Check</button>
 <button class="tab" type="button" data-view="role-permissions" data-permission-tab-only="1">🔐 Rollenrechte</button>
 <button class="tab" type="button" data-view="website-permissions" data-permission-tab-only="1">🌐 Webseitenrechte</button>
 <button class="tab" type="button" data-view="servers" data-master-only="1">➕ Server</button>
@@ -452,6 +453,23 @@ kbd{position:absolute;right:11px;top:50%;transform:translateY(-50%);font-size:10
   <div class="card-head"><div><h2>➕ Server verwalten</h2><p>Nur freigegebene Server dürfen den Bot behalten. Gib zuerst die Server-ID frei und lade den Bot danach über den Link ein. Nicht freigegebene Server verlässt der Bot sofort.</p></div><button class="btn" id="serversReload" type="button">↻ Aktualisieren</button></div>
   <div class="tile" style="display:block;margin-bottom:14px"><b>Neuen Server freigeben</b><div class="row" style="margin-top:10px;gap:10px"><input id="serverNewId" inputmode="numeric" placeholder="Server-ID" style="flex:1;min-width:200px"><button class="btn primary" id="serverAdd" type="button">Freigeben</button></div></div>
   <div id="serverList" class="grid2"></div>
+ </article>
+</section>
+
+<section class="view" id="view-activity">
+ <article class="card">
+  <div class="card-head"><div><h2>📋 Activity-Check</h2><p>Einmal pro Woche zu einer zufälligen Zeit. Wer nicht innerhalb der Frist per Button bestätigt, erhält automatisch eine Warnung.</p></div><button class="btn" id="activityReload" type="button">↻ Aktualisieren</button></div>
+  <div id="activityStatus" class="tile" style="display:block;margin-bottom:14px"><div class="empty">Status wird geladen …</div></div>
+  <div class="tile" style="display:block;margin-bottom:14px"><label class="row" style="gap:10px;margin:4px 0"><input id="activityEnabled" type="checkbox" style="width:18px;height:18px"><span><b>Activity-Check aktivieren</b><small class="note" style="display:block">Wenn aus, werden keine neuen Checks gestartet. Ein laufender Check wird trotzdem noch ausgewertet.</small></span></label></div>
+  <div class="grid2">
+   <div class="tile" style="display:block"><b>Geprüfte Rollen</b><p class="note">Alle Mitglieder mit mindestens einer dieser Rollen müssen bestätigen. Einfach Häkchen setzen.</p><select id="activityRoles" multiple data-all size="9" style="width:100%;min-height:190px"></select></div>
+   <div class="tile" style="display:block"><b>Einstellungen</b>
+    <label style="display:block;margin-top:10px">Kanal für den Check<select id="activityChannel" style="width:100%"></select></label>
+    <label style="display:block;margin-top:10px">Frist in Stunden<input id="activityHours" type="number" min="1" max="168" value="24" style="width:100%"></label>
+    <label class="row" style="gap:10px;margin:14px 0 0"><input id="activityPing" type="checkbox" checked style="width:18px;height:18px"><span>Geprüfte Rollen beim Start pingen</span></label>
+   </div>
+  </div>
+  <div class="row" style="justify-content:flex-end;gap:10px;margin-top:16px"><button class="btn" id="activityStart" type="button">▶ Jetzt einen Check starten</button><button class="btn primary" id="activitySave" type="button">Änderungen speichern</button></div>
  </article>
 </section>
 
@@ -691,7 +709,7 @@ const API_BASE='https://botconfig.wisp.uno';
 const DISCORD_CLIENT_ID='1446188210794401883';
 const SESSION_KEY='eurp_manager_bot_session_token';
 const STATE_KEY='eurp_manager_discord_oauth_state';
-const REDIRECT_URI=window.location.origin+window.location.pathname;
+const REDIRECT_URI='https://bot-config-two.vercel.app/';
 const PRESENCE_LABELS={online:'Online',idle:'Abwesend',dnd:'Bitte nicht stören',invisible:'Unsichtbar'};
 const PAGE=50;
 const $=id=>document.getElementById(id);
@@ -705,7 +723,7 @@ let currentWebsitePermissions={};
 const WEBSITE_PERMISSION_ALLOWED_ROLE_IDS=new Set(['1534440530765811734','1534440530765811733']);
 const WEBSITE_PERMISSION_ALLOWED_USER_IDS=new Set(['1189145579280945172','1491125707584045167','1184535023756525743']);
 const ROLE_PERMISSION_WEBSITE=[
- ['status','Bot-Status ändern'],['tickets','Tickets und Ticket-Einstellungen verwalten'],['verify','Verify-Verwaltung'],['bewerbungen','Bewerbungen und Stellen verwalten'],['kuendigungen','Team-Kündigungen verwalten'],['teamliste','Teamliste und Profile verwalten'],['ai','KI-Kanäle und Chat-Einstellungen verwalten'],['ai_knowledge','KI-Wissensübersicht ansehen'],['config','Serverkonfiguration bearbeiten'],['say','Nachrichten in Discord-Kanäle senden'],['dm','Direktnachrichten über den Bot senden'],['giveaways','Giveaways verwalten'],['audit','Audit-Protokolle ansehen']
+ ['status','Bot-Status ändern'],['tickets','Tickets und Ticket-Einstellungen verwalten'],['verify','Verify-Verwaltung'],['bewerbungen','Bewerbungen und Stellen verwalten'],['kuendigungen','Team-Kündigungen verwalten'],['teamliste','Teamliste und Profile verwalten'],['ai','KI-Kanäle und Chat-Einstellungen verwalten'],['ai_knowledge','KI-Wissensübersicht ansehen'],['config','Serverkonfiguration bearbeiten'],['say','Nachrichten in Discord-Kanäle senden'],['dm','Direktnachrichten über den Bot senden'],['giveaways','Giveaways verwalten'],['activity','Activity-Check verwalten'],['audit','Audit-Protokolle ansehen']
 ];
 const ROLE_PERMISSION_MODULES=[
  {key:'say_dm',label:'Nachrichten',commands:[['dm','Direktnachrichten senden'],['say','Nachricht in Kanal senden']]},
@@ -1017,6 +1035,37 @@ function berlinNowInputValue(){
  const v=Object.fromEntries(parts.filter(x=>x.type!=='literal').map(x=>[x.type,x.value]));
  return `${v.year}-${v.month}-${v.day}T${v.hour}:${v.minute}`;
 }
+async function loadActivity(){
+ try{
+  const d=await api('/api/guilds/'+currentGuildId+'/activity-check');
+  const s=d.settings||{};
+  $('activityEnabled').checked=!!s.enabled;
+  $('activityHours').value=Number(s.hours||24);
+  $('activityPing').checked=s.ping_roles!==false;
+  fillMultiSelect('activityRoles',d.roles||[],(s.role_ids||[]).map(String),'role');
+  $('activityChannel').innerHTML=(d.channels||[]).map(c=>`<option value="${esc(c.id)}"${String(c.id)===String(s.channel_id)?' selected':''}>#${esc(c.name)}</option>`).join('');
+  const fmt=t=>new Date(Number(t)*1000).toLocaleString('de-DE',{timeZone:'Europe/Berlin'});
+  const parts=[];
+  if(d.current)parts.push(`<p><b>Läuft gerade:</b> ${d.current.confirmed}/${d.current.total} bestätigt · Frist bis ${esc(fmt(d.current.end_at))}</p>`);
+  else if(!s.enabled)parts.push('<p><b>Status:</b> Ausgeschaltet</p>');
+  else if(d.plan&&!d.plan.done)parts.push(`<p><b>Nächster Check:</b> ${esc(fmt(d.plan.start_at))}</p>`);
+  else parts.push('<p><b>Nächster Check:</b> In der nächsten Woche (diese Woche gab es schon einen).</p>');
+  if(d.last){
+   const failed=(d.last.failed||[]).map(u=>`<span class="pill">${esc(u.name)} (${esc(u.id)})</span>`).join(' ')||'Niemand';
+   parts.push(`<p class="note">Letzter Check (${esc(fmt(d.last.ended_at))}): ${d.last.passed}/${d.last.total} bestanden</p><p><b>Nicht bestanden:</b> ${failed}</p>`);
+  }
+  $('activityStatus').innerHTML=parts.join('');
+ }catch(e){toast(e.message,true);$('activityStatus').innerHTML='<div class="empty">Konnte nicht geladen werden.</div>'}
+}
+async function saveActivity(){
+ const body={enabled:$('activityEnabled').checked,channel_id:$('activityChannel').value,role_ids:selectedValues('activityRoles'),hours:Number($('activityHours').value||24),ping_roles:$('activityPing').checked};
+ try{await api('/api/guilds/'+currentGuildId+'/activity-check',{method:'POST',body:JSON.stringify(body)});toast('Activity-Check gespeichert.');await loadActivity()}catch(e){toast(e.message,true)}
+}
+async function startActivity(){
+ if(!confirm('Jetzt sofort einen Activity-Check starten? Wer nicht bestätigt, wird nach Ablauf der Frist verwarnt.'))return;
+ try{const r=await api('/api/guilds/'+currentGuildId+'/activity-check/start',{method:'POST',body:'{}'});toast(r.message||'Activity-Check gestartet.');await loadActivity()}catch(e){toast(e.message,true)}
+}
+$('activityReload').addEventListener('click',loadActivity);$('activitySave').addEventListener('click',saveActivity);$('activityStart').addEventListener('click',startActivity);
 async function loadGiveaways(){
  const list=$('giveawayList'),channel=$('giveawayChannel');
  try{
@@ -1572,6 +1621,7 @@ function switchView(v){
  if(v==='ai-knowledge')loadAiKnowledge();
  if(v==='teamliste')loadTeamliste();
  if(v==='giveaways')loadGiveaways();
+ if(v==='activity')loadActivity();
  if(v==='role-permissions')loadRolePermissions();
  if(v==='website-permissions')loadWebsitePermissions();
  if(v==='servers')loadServers();
