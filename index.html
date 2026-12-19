@@ -332,7 +332,9 @@ kbd{position:absolute;right:11px;top:50%;transform:translateY(-50%);font-size:10
 <button class="tab" type="button" data-view="kuendigungen" data-permission="kuendigungen">📝 Kündigungen</button>
 <button class="tab" type="button" data-view="teamliste" data-permission="teamliste">👥 Teamliste</button>
 <button class="tab" type="button" data-view="giveaways" data-permission="giveaways">🎉 Giveaways</button>
-<button class="tab" type="button" data-view="activity" data-permission="activity">📋 Activity-Check</button>
+<button class="tab" type="button" data-view="activity" data-master-only="1">📋 Activity-Check</button>
+<button class="tab" type="button" data-view="audit" data-master-only="1">🧾 Audit-Log</button>
+<button class="tab" type="button" data-view="teammeeting" data-master-only="1">🗓️ Teammeeting</button>
 <button class="tab" type="button" data-view="role-permissions" data-permission-tab-only="1">🔐 Rollenrechte</button>
 <button class="tab" type="button" data-view="website-permissions" data-permission-tab-only="1">🌐 Webseitenrechte</button>
 <button class="tab" type="button" data-view="servers" data-master-only="1">➕ Server</button>
@@ -459,17 +461,34 @@ kbd{position:absolute;right:11px;top:50%;transform:translateY(-50%);font-size:10
 <section class="view" id="view-activity">
  <article class="card">
   <div class="card-head"><div><h2>📋 Activity-Check</h2><p>Einmal pro Woche zu einer zufälligen Zeit. Wer nicht innerhalb der Frist per Button bestätigt, erhält automatisch eine Warnung.</p></div><button class="btn" id="activityReload" type="button">↻ Aktualisieren</button></div>
+  <div id="activityRunning" class="tile" style="display:block;margin-bottom:14px"><div class="empty">Laufende Checks werden geladen …</div></div>
   <div id="activityStatus" class="tile" style="display:block;margin-bottom:14px"><div class="empty">Status wird geladen …</div></div>
   <div class="tile" style="display:block;margin-bottom:14px"><label class="row" style="gap:10px;margin:4px 0"><input id="activityEnabled" type="checkbox" style="width:18px;height:18px"><span><b>Activity-Check aktivieren</b><small class="note" style="display:block">Wenn aus, werden keine neuen Checks gestartet. Ein laufender Check wird trotzdem noch ausgewertet.</small></span></label></div>
   <div class="grid2">
    <div class="tile" style="display:block"><b>Geprüfte Rollen</b><p class="note">Alle Mitglieder mit mindestens einer dieser Rollen müssen bestätigen. Einfach Häkchen setzen.</p><select id="activityRoles" multiple data-all size="9" style="width:100%;min-height:190px"></select></div>
    <div class="tile" style="display:block"><b>Einstellungen</b>
-    <label style="display:block;margin-top:10px">Kanal für den Check<select id="activityChannel" style="width:100%"></select></label>
+    <label style="display:block;margin-top:10px">Kanal für den Check<select id="activityChannel" style="width:100%"></select><small class="note" style="display:block">Ohne Auswahl wird der Standardkanal 1534440532015579292 verwendet.</small></label>
     <label style="display:block;margin-top:10px">Frist in Stunden<input id="activityHours" type="number" min="1" max="168" value="24" style="width:100%"></label>
     <label class="row" style="gap:10px;margin:14px 0 0"><input id="activityPing" type="checkbox" checked style="width:18px;height:18px"><span>Geprüfte Rollen beim Start pingen</span></label>
    </div>
   </div>
   <div class="row" style="justify-content:flex-end;gap:10px;margin-top:16px"><button class="btn" id="activityStart" type="button">▶ Jetzt einen Check starten</button><button class="btn primary" id="activitySave" type="button">Änderungen speichern</button></div>
+ </article>
+</section>
+
+<section class="view" id="view-audit">
+ <article class="card">
+  <div class="card-head"><div><h2>🧾 Audit-Log</h2><p>Alle Aktionen auf der Webseite und im Bot, egal von wem. Nur für den Bot-Entwickler sichtbar.</p></div><button class="btn" id="auditReload" type="button">↻ Aktualisieren</button></div>
+  <div class="row" style="gap:10px;margin-bottom:12px"><input id="auditSearch" type="text" placeholder="Suchen nach Person, Aktion oder Details …" style="flex:1"><select id="auditLimit"><option value="100">100</option><option value="200" selected>200</option><option value="500">500</option></select></div>
+  <div id="auditList"><div class="empty">Wird geladen …</div></div>
+ </article>
+</section>
+
+<section class="view" id="view-teammeeting">
+ <article class="card">
+  <div class="card-head"><div><h2>🗓️ Teammeeting</h2><p>Nur der Bot-Entwickler kann das Teammeeting-System ein- oder ausschalten. Neue Funktionen sind standardmäßig aus.</p></div><button class="btn" id="teammeetingReload" type="button">↻ Aktualisieren</button></div>
+  <div id="teammeetingStatus" class="tile" style="display:block;margin-bottom:14px"><div class="empty">Wird geladen …</div></div>
+  <div class="row" style="justify-content:flex-end;gap:10px"><button class="btn danger" id="teammeetingOff" type="button">⏸ Deaktivieren</button><button class="btn primary" id="teammeetingOn" type="button">▶ Aktivieren</button></div>
  </article>
 </section>
 
@@ -723,7 +742,7 @@ let currentWebsitePermissions={};
 const WEBSITE_PERMISSION_ALLOWED_ROLE_IDS=new Set(['1534440530765811734','1534440530765811733']);
 const WEBSITE_PERMISSION_ALLOWED_USER_IDS=new Set(['1189145579280945172','1491125707584045167','1184535023756525743']);
 const ROLE_PERMISSION_WEBSITE=[
- ['verify','✅ Verify'],['status','🟢 Bot-Status'],['tickets','🎫 Tickets'],['bewerbungen','📨 Bewerbungen'],['kuendigungen','📝 Kündigungen'],['teamliste','👥 Teamliste'],['giveaways','🎉 Giveaways'],['activity','📋 Activity-Check'],['ai_knowledge','🧠 KI-Wissen']
+ ['status','Bot-Status ändern'],['tickets','Tickets und Ticket-Einstellungen verwalten'],['verify','Verify-Verwaltung'],['bewerbungen','Bewerbungen und Stellen verwalten'],['kuendigungen','Team-Kündigungen verwalten'],['teamliste','Teamliste und Profile verwalten'],['ai','KI-Kanäle und Chat-Einstellungen verwalten'],['ai_knowledge','KI-Wissensübersicht ansehen'],['config','Serverkonfiguration bearbeiten'],['say','Nachrichten in Discord-Kanäle senden'],['dm','Direktnachrichten über den Bot senden'],['giveaways','Giveaways verwalten'],
 ];
 const ROLE_PERMISSION_MODULES=[
  {key:'say_dm',label:'Nachrichten',commands:[['dm','Direktnachrichten senden'],['say','Nachricht in Kanal senden']]},
@@ -1043,8 +1062,13 @@ async function loadActivity(){
   $('activityHours').value=Number(s.hours||24);
   $('activityPing').checked=s.ping_roles!==false;
   fillMultiSelect('activityRoles',d.roles||[],(s.role_ids||[]).map(String),'role');
-  $('activityChannel').innerHTML=(d.channels||[]).map(c=>`<option value="${esc(c.id)}"${String(c.id)===String(s.channel_id)?' selected':''}>#${esc(c.name)}</option>`).join('');
+  const defCh=String(d.default_channel_id||'1534440532015579292');
+  const chList=d.channels||[];
+  const chHas=chList.some(c=>String(c.id)===String(s.channel_id));
+  $('activityChannel').innerHTML=`<option value=""${chHas?'':' selected'}>Standardkanal (${esc(defCh)})</option>`+chList.map(c=>`<option value="${esc(c.id)}"${String(c.id)===String(s.channel_id)?' selected':''}>#${esc(c.name)}</option>`).join('');
   const fmt=t=>new Date(Number(t)*1000).toLocaleString('de-DE',{timeZone:'Europe/Berlin'});
+  const run=d.running||[];
+  $('activityRunning').innerHTML=run.length?'<b>Laufende Activity-Checks</b>'+run.map(r=>`<div class="tile" style="display:block;margin-top:10px"><b>${esc(r.guild_name)}</b> · ${r.confirmed}/${r.total} bestätigt · Frist bis ${esc(fmt(r.end_at))}${r.forced?' · manuell gestartet':''}<div class="note" style="margin:6px 0">Rollen: ${(r.roles||[]).map(x=>esc(x.name)).join(', ')||'–'}</div><div class="row" style="gap:10px"><a class="btn sm" href="${esc(r.url)}" target="_blank" rel="noopener">In Discord öffnen</a><button class="btn sm" type="button" data-activity-resend="${esc(r.guild_id)}">📨 Nachricht erneut senden</button></div></div>`).join(''):'<b>Laufende Activity-Checks</b><div class="empty" style="margin-top:8px">Aktuell läuft kein Activity-Check.</div>';
   const parts=[];
   if(d.current)parts.push(`<p><b>Läuft gerade:</b> ${d.current.confirmed}/${d.current.total} bestätigt · Frist bis ${esc(fmt(d.current.end_at))}</p>`);
   else if(!s.enabled)parts.push('<p><b>Status:</b> Ausgeschaltet</p>');
@@ -1065,7 +1089,47 @@ async function startActivity(){
  if(!confirm('Jetzt sofort einen Activity-Check starten? Wer nicht bestätigt, wird nach Ablauf der Frist verwarnt.'))return;
  try{const r=await api('/api/guilds/'+currentGuildId+'/activity-check/start',{method:'POST',body:'{}'});toast(r.message||'Activity-Check gestartet.');await loadActivity()}catch(e){toast(e.message,true)}
 }
+$('activityRunning').addEventListener('click',async e=>{
+ const b=e.target.closest('[data-activity-resend]');if(!b)return;
+ if(!await ask('Nachricht erneut senden','Der Bot sendet die Activity-Check-Nachricht neu und löscht die alte. Der Check läuft weiter.','Neu senden'))return;
+ b.disabled=true;
+ try{const r=await api('/api/guilds/'+b.dataset.activityResend+'/activity-check/resend',{method:'POST',body:'{}'});toast(r.message||'Nachricht neu gesendet.');await loadActivity()}catch(err){toast(err.message,true);b.disabled=false}
+});
 $('activityReload').addEventListener('click',loadActivity);$('activitySave').addEventListener('click',saveActivity);$('activityStart').addEventListener('click',startActivity);
+let auditEntries=[];
+function auditTime(e){
+ let t=e.timestamp??e.time??e.created_at??e.ts??e.at;
+ if(t==null)return '';
+ let d=typeof t==='number'||/^\d+(\.\d+)?$/.test(String(t))?new Date((Number(t)<1e12?Number(t)*1000:Number(t))):new Date(t);
+ return isNaN(d)?String(t):d.toLocaleString('de-DE',{timeZone:'Europe/Berlin'});
+}
+function renderAudit(){
+ const q=$('auditSearch').value.trim().toLowerCase();
+ const list=auditEntries.filter(e=>!q||JSON.stringify(e).toLowerCase().includes(q));
+ $('auditList').innerHTML=list.length?list.map(e=>`<div class="tile" style="display:block;margin-bottom:8px"><div class="row" style="justify-content:space-between;gap:10px"><b>${esc(e.action||'Aktion')}</b><small class="note">${esc(auditTime(e))}</small></div><div class="note" style="margin-top:4px">👤 ${esc(e.username||e.user_name||'?')} (${esc(e.user_id||e.userId||'–')})${e.source?' · '+esc(e.source):''}</div><div style="margin-top:6px;word-break:break-word">${esc(e.details||e.detail||'')}</div></div>`).join(''):emptyHtml('Keine Einträge gefunden.');
+}
+async function loadAudit(){
+ $('auditList').innerHTML=loadingHtml();
+ try{
+  const d=await api('/api/guilds/'+currentGuildId+'/audit?limit='+encodeURIComponent($('auditLimit').value));
+  auditEntries=Array.isArray(d)?d:(d.entries||[]);
+  renderAudit();
+ }catch(e){toast(e.message,true);$('auditList').innerHTML=emptyHtml('Konnte nicht geladen werden.',true)}
+}
+async function loadTeammeeting(){
+ try{
+  const d=await api('/api/guilds/'+currentGuildId+'/teammeeting');
+  const fmt=t=>new Date(Number(t)*1000).toLocaleString('de-DE',{timeZone:'Europe/Berlin'});
+  $('teammeetingStatus').innerHTML=`<p><b>Status:</b> ${d.enabled?'🟢 Aktiv':'🔴 Deaktiviert'}</p>${d.changed_at?`<p class="note">Zuletzt geändert: ${esc(fmt(d.changed_at))} von ${esc(d.changed_by)}</p>`:''}${d.cog_available?'':'<p class="note">Hinweis: Das Teammeeting-Modul ist im Bot nicht geladen, nur der Chat-Schalter wird gesetzt.</p>'}`;
+  $('teammeetingOn').disabled=!!d.enabled;$('teammeetingOff').disabled=!d.enabled;
+ }catch(e){toast(e.message,true);$('teammeetingStatus').innerHTML=emptyHtml('Konnte nicht geladen werden.',true)}
+}
+async function setTeammeeting(enabled){
+ if(!await ask(enabled?'Teammeeting aktivieren':'Teammeeting deaktivieren',enabled?'Das Teammeeting-System wird für diesen Server eingeschaltet.':'Das Teammeeting-System wird für diesen Server ausgeschaltet.',enabled?'Aktivieren':'Deaktivieren',!enabled))return;
+ try{await api('/api/guilds/'+currentGuildId+'/teammeeting',{method:'POST',body:JSON.stringify({enabled})});toast(enabled?'Teammeeting aktiviert.':'Teammeeting deaktiviert.');await loadTeammeeting()}catch(e){toast(e.message,true)}
+}
+$('auditReload').addEventListener('click',loadAudit);$('auditLimit').addEventListener('change',loadAudit);$('auditSearch').addEventListener('input',renderAudit);
+$('teammeetingReload').addEventListener('click',loadTeammeeting);$('teammeetingOn').addEventListener('click',()=>setTeammeeting(true));$('teammeetingOff').addEventListener('click',()=>setTeammeeting(false));
 async function loadGiveaways(){
  const list=$('giveawayList'),channel=$('giveawayChannel');
  try{
@@ -1194,9 +1258,9 @@ function renderWebsitePermissionEditor(){
  if(ids.length>1){const first=(rolePermissionData.roles||[]).find(r=>String(r.role_id)===ids[0]);html+=`<p class="note">Gemeinsame Bearbeitung für ${ids.length} Rollen. Ausgangswerte: ${esc(first?.name||'erste ausgewählte Rolle')}.</p>`}
  const accessValue=website.access===false?'deny':'allow';
  html+=`<div class="tile" style="display:block;margin-bottom:12px"><div class="row" style="justify-content:space-between;align-items:center;gap:12px"><span style="font-size:13px"><b>Darf auf Webseite zugreifen</b><small class="note" style="display:block">Bei „Nein“ können sich Mitglieder dieser Rolle nicht anmelden. Bei „Ja“ dürfen sie sich anmelden, aber nur das tun, was unten für die Rolle freigegeben ist.</small></span><select data-role-rule-area="website" data-role-rule-key="access" style="min-width:130px"><option value="allow"${accessValue==='allow'?' selected':''}>Ja</option><option value="deny"${accessValue==='deny'?' selected':''}>Nein</option></select></div></div>`;
- html+='<div class="tile" style="display:block;margin-bottom:12px"><b>Sichtbare Tabs</b><p class="note" style="margin:6px 0 0">Bei „Ja“ sieht die Rolle den Tab und kann darin alle Funktionen nutzen. Bei „Nein“ ist der Tab für die Rolle komplett unsichtbar. Die Übersicht sehen alle, die sich anmelden dürfen.</p><div style="display:grid;gap:9px;margin-top:12px">';
- for(const [key,label] of ROLE_PERMISSION_WEBSITE){html+=`<div class="row" style="justify-content:space-between;align-items:center;gap:12px;border-top:1px solid var(--line);padding-top:9px"><span style="font-size:13px">${esc(label)}</span><select data-role-rule-area="website" data-role-rule-key="${esc(key)}" style="min-width:130px"><option value="allow"${website[key]===true?' selected':''}>Ja</option><option value="deny"${website[key]===true?'':' selected'}>Nein</option></select></div>`}
- html+='</div></div><div class="tile" style="display:block"><div class="row" style="justify-content:space-between;align-items:center"><b>🔒 Fest geschützte Bereiche</b><span class="pill bad">BotDev-only</span></div><p class="note">Anti-Raid, Security, Serverfreigaben, Rollenrechte und Webseitenrechte können nicht über Discord-Rollen freigeschaltet werden.</p></div>';
+ html+='<div class="tile" style="display:block;margin-bottom:12px"><b>Einzelne Dashboard-Funktionen</b><div style="display:grid;gap:9px;margin-top:12px">';
+ for(const [key,label] of ROLE_PERMISSION_WEBSITE){html+=`<div class="row" style="justify-content:space-between;align-items:center;gap:12px;border-top:1px solid var(--line);padding-top:9px"><span style="font-size:13px">${esc(label)}</span>${roleRuleSelect('website',key,roleRuleValue(website,key))}</div>`}
+ html+='</div></div><div class="tile" style="display:block"><div class="row" style="justify-content:space-between;align-items:center"><b>🔒 Fest geschützte Bereiche</b><span class="pill bad">BotDev-only</span></div><p class="note">Security, Anti-Raid, Serverfreigaben, Rollenrechte sowie Backup und Restore können nicht über Discord-Rollen freigeschaltet werden.</p></div>';
  editor.innerHTML=html;$('websitePermissionsSave').disabled=false;
 }
 async function saveWebsitePermissions(){
@@ -1623,6 +1687,8 @@ function switchView(v){
  if(v==='teamliste')loadTeamliste();
  if(v==='giveaways')loadGiveaways();
  if(v==='activity')loadActivity();
+ if(v==='audit')loadAudit();
+ if(v==='teammeeting')loadTeammeeting();
  if(v==='role-permissions')loadRolePermissions();
  if(v==='website-permissions')loadWebsitePermissions();
  if(v==='servers')loadServers();
