@@ -461,7 +461,12 @@ kbd{position:absolute;right:11px;top:50%;transform:translateY(-50%);font-size:10
 <section class="view" id="view-activity">
  <article class="card">
   <div class="card-head"><div><h2>📋 Activity-Check</h2><p>Einmal pro Woche zu einer zufälligen Zeit. Wer nicht innerhalb der Frist per Button bestätigt, erhält automatisch eine Warnung.</p></div><button class="btn" id="activityReload" type="button">↻ Aktualisieren</button></div>
-  <div id="activityEinsichtBox" class="tile" style="display:none;margin-bottom:14px"><label class="row" style="gap:10px;margin:4px 0"><input id="activityEinsicht" type="checkbox" style="width:18px;height:18px"><span><b>Leitungsebene darf den Activity-Check einsehen</b><small class="note" style="display:block">Nur ansehen, ändern kann nur der Bot-Entwickler.</small></span></label></div>
+  <div id="activityRechteBox" class="tile" style="display:none;margin-bottom:14px"><b>Rechte der Leitungsebene</b><p class="note">Du bestimmst im Detail, was die Leitungsebene im Activity-Check darf. Änderungen gelten sofort.</p>
+   <label class="row" style="gap:10px;margin:6px 0"><input type="checkbox" data-activity-recht="einsehen" style="width:18px;height:18px"><span>Alles einsehen (Status, Namen, Kanal, Rollen, Einstellungen)</span></label>
+   <label class="row" style="gap:10px;margin:6px 0"><input type="checkbox" data-activity-recht="einstellungen" style="width:18px;height:18px"><span>Einstellungen ändern (aktiv, Rollen, Frist, Pingen)</span></label>
+   <label class="row" style="gap:10px;margin:6px 0"><input type="checkbox" data-activity-recht="kanal" style="width:18px;height:18px"><span>Kanal ändern</span></label>
+   <label class="row" style="gap:10px;margin:6px 0"><input type="checkbox" data-activity-recht="starten" style="width:18px;height:18px"><span>Check manuell starten</span></label>
+   <label class="row" style="gap:10px;margin:6px 0"><input type="checkbox" data-activity-recht="erneut_senden" style="width:18px;height:18px"><span>Nachricht erneut senden</span></label></div>
   <div id="activityRunning" class="tile" style="display:block;margin-bottom:14px"><div class="empty">Laufende Checks werden geladen …</div></div>
   <div id="activityStatus" class="tile" style="display:block;margin-bottom:14px"><div class="empty">Status wird geladen …</div></div>
   <div class="tile" style="display:block;margin-bottom:14px"><label class="row" style="gap:10px;margin:4px 0"><input id="activityEnabled" type="checkbox" style="width:18px;height:18px"><span><b>Activity-Check aktivieren</b><small class="note" style="display:block">Wenn aus, werden keine neuen Checks gestartet. Ein laufender Check wird trotzdem noch ausgewertet.</small></span></label></div>
@@ -487,9 +492,28 @@ kbd{position:absolute;right:11px;top:50%;transform:translateY(-50%);font-size:10
 
 <section class="view" id="view-teammeeting">
  <article class="card">
-  <div class="card-head"><div><h2>🗓️ Teammeeting</h2><p>Nur der Bot-Entwickler kann das Teammeeting-System ein- oder ausschalten. Neue Funktionen sind standardmäßig aus.</p></div><button class="btn" id="teammeetingReload" type="button">↻ Aktualisieren</button></div>
+  <div class="card-head"><div><h2>🗓️ Teammeeting</h2><p>Nur der Bot-Entwickler steuert das Teammeeting: ein- und ausschalten, Termin festlegen, manuell ansetzen, verschieben, erinnern und alle Antworten einsehen.</p></div><button class="btn" id="teammeetingReload" type="button">↻ Aktualisieren</button></div>
   <div id="teammeetingStatus" class="tile" style="display:block;margin-bottom:14px"><div class="empty">Wird geladen …</div></div>
-  <div class="row" style="justify-content:flex-end;gap:10px"><button class="btn danger" id="teammeetingOff" type="button">⏸ Deaktivieren</button><button class="btn primary" id="teammeetingOn" type="button">▶ Aktivieren</button></div>
+  <div class="row" style="justify-content:flex-end;gap:10px;margin-bottom:14px"><button class="btn danger" id="teammeetingOff" type="button">⏸ Deaktivieren</button><button class="btn primary" id="teammeetingOn" type="button">▶ Aktivieren</button></div>
+  <div id="tmCurrent" class="tile" style="display:block;margin-bottom:14px"></div>
+  <div class="tile" style="display:block;margin-bottom:14px"><b>Manuell ansetzen</b><p class="note">Setzt sofort ein Teammeeting zu einem frei gewählten Zeitpunkt an und postet es im Teammeeting-Kanal.</p>
+   <div class="grid2"><label style="display:block">Zeitpunkt<input id="tmStart" type="datetime-local" style="width:100%"></label><label style="display:block">Titel (optional)<input id="tmTitleNew" type="text" maxlength="100" style="width:100%"></label></div>
+   <label style="display:block;margin-top:10px">Notiz (optional)<textarea id="tmNoteNew" rows="2" style="width:100%"></textarea></label>
+   <div class="row" style="justify-content:flex-end;margin-top:10px"><button class="btn primary" id="tmCreate" type="button">📅 Teammeeting ansetzen</button></div></div>
+  <div class="grid2">
+   <div class="tile" style="display:block"><b>Eingeladene Rollen</b><p class="note">Wer mindestens eine dieser Rollen hat, wird eingeladen. Ohne Auswahl werden alle Teammitglieder eingeladen.</p><select id="tmRoles" multiple size="9" style="width:100%;min-height:190px"></select>
+    <label class="row" style="gap:10px;margin:12px 0 0"><input id="tmPing" type="checkbox" checked style="width:18px;height:18px"><span>Rollen beim Ansetzen pingen</span></label></div>
+   <div class="tile" style="display:block"><b>Regeltermin und Einstellungen</b>
+    <label class="row" style="gap:10px;margin:10px 0 0"><input id="tmAuto" type="checkbox" checked style="width:18px;height:18px"><span>Jede Woche automatisch ansetzen</span></label>
+    <label style="display:block;margin-top:10px">Kanal<select id="tmChannel" style="width:100%"></select></label>
+    <div class="grid2"><label style="display:block;margin-top:10px">Wochentag<select id="tmWeekday" style="width:100%"><option value="0">Montag</option><option value="1">Dienstag</option><option value="2">Mittwoch</option><option value="3">Donnerstag</option><option value="4">Freitag</option><option value="5">Samstag</option><option value="6">Sonntag</option></select></label><label style="display:block;margin-top:10px">Uhrzeit<input id="tmTime" type="time" value="20:00" style="width:100%"></label></div>
+    <div class="grid2"><label style="display:block;margin-top:10px">Ankündigung (Std. vorher)<input id="tmAnnounce" type="number" min="1" max="168" value="24" style="width:100%"></label><label style="display:block;margin-top:10px">Erinnerung (Min. vorher, 0 = aus)<input id="tmReminder" type="number" min="0" max="1440" value="60" style="width:100%"></label></div>
+    <label style="display:block;margin-top:10px">Standard-Titel<input id="tmTitle" type="text" maxlength="100" style="width:100%"></label>
+    <label style="display:block;margin-top:10px">Standard-Notiz<textarea id="tmNote" rows="2" style="width:100%"></textarea></label>
+    <p id="tmNextAuto" class="note" style="margin-top:10px"></p></div>
+  </div>
+  <div class="row" style="justify-content:flex-end;margin-top:16px"><button class="btn primary" id="tmSave" type="button">Einstellungen speichern</button></div>
+  <div id="tmLast" class="tile" style="display:block;margin-top:14px"></div>
  </article>
 </section>
 
@@ -1063,24 +1087,26 @@ async function loadActivity(){
   $('activityHours').value=Number(s.hours||24);
   $('activityPing').checked=s.ping_roles!==false;
   fillMultiSelect('activityRoles',d.roles||[],(s.role_ids||[]).map(String),'role');
-  const canEdit=!!d.can_edit;
-  $('activityEinsichtBox').style.display=canEdit?'block':'none';
-  $('activityEinsicht').checked=!!d.leitung_einsicht;
-  ['activityEnabled','activityHours','activityPing','activityRoles','activityChannel','activitySave','activityStart'].forEach(i=>{$(i).disabled=!canEdit});
+  const canEdit=!!d.can_edit;const rechte=d.rechte||{};
+  $('activityRechteBox').style.display=canEdit?'block':'none';
+  if(canEdit)document.querySelectorAll('[data-activity-recht]').forEach(c=>{c.checked=!!(d.leitung_rechte||{})[c.dataset.activityRecht]});
+  ['activityEnabled','activityHours','activityPing','activityRoles','activitySave'].forEach(i=>{$(i).disabled=!rechte.einstellungen});
+  $('activityChannel').disabled=!(rechte.einstellungen&&rechte.kanal);
+  $('activityStart').disabled=!rechte.starten;
   const defCh=String(d.default_channel_id||'1534440532015579292');
   const chList=d.channels||[];
   const chHas=chList.some(c=>String(c.id)===String(s.channel_id));
   $('activityChannel').innerHTML=`<option value=""${chHas?'':' selected'}>Standardkanal (${esc(defCh)})</option>`+chList.map(c=>`<option value="${esc(c.id)}"${String(c.id)===String(s.channel_id)?' selected':''}>#${esc(c.name)}</option>`).join('');
   const fmt=t=>new Date(Number(t)*1000).toLocaleString('de-DE',{timeZone:'Europe/Berlin'});
   const run=d.running||[];
-  $('activityRunning').innerHTML=run.length?'<b>Laufende Activity-Checks</b>'+run.map(r=>`<div class="tile" style="display:block;margin-top:10px"><b>${esc(r.guild_name)}</b> · ${r.confirmed}/${r.total} bestätigt · Frist bis ${esc(fmt(r.end_at))}${r.forced?' · manuell gestartet':''}<div class="note" style="margin:6px 0">Rollen: ${(r.roles||[]).map(x=>esc(x.name)).join(', ')||'–'}</div><div class="row" style="gap:10px"><a class="btn sm" href="${esc(r.url)}" target="_blank" rel="noopener">In Discord öffnen</a>${canEdit?`<button class="btn sm" type="button" data-activity-resend="${esc(r.guild_id)}">📨 Nachricht erneut senden</button>`:''}</div></div>`).join(''):'<b>Laufende Activity-Checks</b><div class="empty" style="margin-top:8px">Aktuell läuft kein Activity-Check.</div>';
+  $('activityRunning').innerHTML=run.length?'<b>Laufende Activity-Checks</b>'+run.map(r=>`<div class="tile" style="display:block;margin-top:10px"><b>${esc(r.guild_name)}</b> · ${r.confirmed}/${r.total} bestätigt · Frist bis ${esc(fmt(r.end_at))}${r.forced?' · manuell gestartet':''}<div class="note" style="margin:6px 0">Rollen: ${(r.roles||[]).map(x=>esc(x.name)).join(', ')||'–'}</div><div class="row" style="gap:10px"><a class="btn sm" href="${esc(r.url)}" target="_blank" rel="noopener">In Discord öffnen</a>${rechte.erneut_senden?`<button class="btn sm" type="button" data-activity-resend="${esc(r.guild_id)}">📨 Nachricht erneut senden</button>`:''}</div></div>`).join(''):'<b>Laufende Activity-Checks</b><div class="empty" style="margin-top:8px">Aktuell läuft kein Activity-Check.</div>';
   const parts=[];
-  if(d.current)parts.push(`<p><b>Läuft gerade:</b> ${d.current.confirmed}/${d.current.total} bestätigt · Frist bis ${esc(fmt(d.current.end_at))}</p>`);
+  if(d.current)parts.push(`<p><b>Läuft gerade:</b> ${d.current.confirmed}/${d.current.total} bestätigt · Frist bis ${esc(fmt(d.current.end_at))}</p><p><b>✅ Bestätigt:</b> ${(d.current.confirmed_names||[]).map(n=>`<span class="pill">${esc(n)}</span>`).join(' ')||'Noch niemand'}</p><p><b>⏳ Noch offen:</b> ${(d.current.open_names||[]).map(n=>`<span class="pill">${esc(n)}</span>`).join(' ')||'Niemand'}</p>`);
   else if(!s.enabled)parts.push('<p><b>Status:</b> Ausgeschaltet</p>');
   else if(d.plan&&!d.plan.done)parts.push(`<p><b>Nächster Check:</b> ${esc(fmt(d.plan.start_at))}</p>`);
   else parts.push('<p><b>Nächster Check:</b> In der nächsten Woche (diese Woche gab es schon einen).</p>');
   if(d.last){
-   const failed=(d.last.failed||[]).map(u=>`<span class="pill">${esc(u.name)} (${esc(u.id)})</span>`).join(' ')||'Niemand';
+   const failed=(d.last.failed||[]).map(u=>`<span class="pill">${esc(u.name)}</span>`).join(' ')||'Niemand';
    parts.push(`<p class="note">Letzter Check (${esc(fmt(d.last.ended_at))}): ${d.last.passed}/${d.last.total} bestanden</p><p><b>Nicht bestanden:</b> ${failed}</p>`);
   }
   $('activityStatus').innerHTML=parts.join('');
@@ -1100,9 +1126,10 @@ $('activityRunning').addEventListener('click',async e=>{
  b.disabled=true;
  try{const r=await api('/api/guilds/'+b.dataset.activityResend+'/activity-check/resend',{method:'POST',body:'{}'});toast(r.message||'Nachricht neu gesendet.');await loadActivity()}catch(err){toast(err.message,true);b.disabled=false}
 });
-$('activityEinsicht').addEventListener('change',async e=>{
- try{await api('/api/guilds/'+currentGuildId+'/activity-check/einsicht',{method:'POST',body:JSON.stringify({enabled:e.target.checked})});toast(e.target.checked?'Leitung darf einsehen.':'Einsicht für Leitung gesperrt.')}catch(err){toast(err.message,true);e.target.checked=!e.target.checked}
-});
+document.querySelectorAll('[data-activity-recht]').forEach(c=>c.addEventListener('change',async()=>{
+ const rechte={};document.querySelectorAll('[data-activity-recht]').forEach(x=>{rechte[x.dataset.activityRecht]=x.checked});
+ try{await api('/api/guilds/'+currentGuildId+'/activity-check/rechte',{method:'POST',body:JSON.stringify({rechte})});toast('Rechte der Leitungsebene gespeichert.')}catch(err){toast(err.message,true);c.checked=!c.checked}
+}));
 $('activityReload').addEventListener('click',loadActivity);$('activitySave').addEventListener('click',saveActivity);$('activityStart').addEventListener('click',startActivity);
 let auditEntries=[];
 function auditTime(e){
@@ -1114,7 +1141,9 @@ function auditTime(e){
 function renderAudit(){
  const q=$('auditSearch').value.trim().toLowerCase();
  const list=auditEntries.filter(e=>!q||JSON.stringify(e).toLowerCase().includes(q));
- $('auditList').innerHTML=list.length?list.map(e=>`<div class="tile" style="display:block;margin-bottom:8px"><div class="row" style="justify-content:space-between;gap:10px"><b>${esc(e.action||'Aktion')}</b><small class="note">${esc(auditTime(e))}</small></div><div class="note" style="margin-top:4px">👤 ${esc(e.username||e.user_name||'?')} (${esc(e.user_id||e.userId||'–')})${e.source?' · '+esc(e.source):''}</div><div style="margin-top:6px;word-break:break-word">${esc(e.details||e.detail||'')}</div></div>`).join(''):emptyHtml('Keine Einträge gefunden.');
+ $('auditList').innerHTML=list.length?list.map(e=>{
+  const a=String(e.action||'Aktion');const bad=/abgelehnt|fehlgeschlagen/.test(a);
+  return `<div class="tile" style="display:block;margin-bottom:8px"><div class="row" style="justify-content:space-between;gap:10px"><b>${bad?'⛔ ':''}${esc(a)}</b><small class="note">${esc(auditTime(e))}</small></div><div class="note" style="margin-top:4px">👤 ${esc(e.username||e.user_name||'Unbekannt')}${e.source?' · '+esc(e.source):''}</div>${(e.details||e.detail)?`<div style="margin-top:6px;word-break:break-word;white-space:pre-line">${esc(e.details||e.detail)}</div>`:''}</div>`}).join(''):emptyHtml('Keine Einträge gefunden.');
 }
 async function loadAudit(){
  $('auditList').innerHTML=loadingHtml();
@@ -1124,20 +1153,56 @@ async function loadAudit(){
   renderAudit();
  }catch(e){toast(e.message,true);$('auditList').innerHTML=emptyHtml('Konnte nicht geladen werden.',true)}
 }
+const tmWochentage=['Montag','Dienstag','Mittwoch','Donnerstag','Freitag','Samstag','Sonntag'];
+const tmFmt=t=>new Date(Number(t)*1000).toLocaleString('de-DE',{timeZone:'Europe/Berlin',weekday:'long',day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'})+' Uhr';
+const tmPills=l=>(l||[]).map(x=>`<span class="pill">${esc(x.name)}</span>`).join(' ')||'–';
+function tmMeetingHtml(m){
+ return `<p><b>${esc(m.title||'Teammeeting')}</b> · ${esc(tmFmt(m.start_at))}${m.manual?' · manuell angesetzt':''}</p>${m.note?`<p class="note">${esc(m.note)}</p>`:''}<p><b>✅ Dabei (${m.yes.length}):</b> ${tmPills(m.yes)}</p><p><b>❌ Nicht dabei (${m.no.length}):</b> ${tmPills(m.no)}</p><p><b>⏳ Offen (${m.open.length}):</b> ${tmPills(m.open)}</p>`;
+}
 async function loadTeammeeting(){
  try{
   const d=await api('/api/guilds/'+currentGuildId+'/teammeeting');
   const fmt=t=>new Date(Number(t)*1000).toLocaleString('de-DE',{timeZone:'Europe/Berlin'});
-  $('teammeetingStatus').innerHTML=`<p><b>Status:</b> ${d.enabled?'🟢 Aktiv':'🔴 Deaktiviert'}</p>${d.changed_at?`<p class="note">Zuletzt geändert: ${esc(fmt(d.changed_at))} von ${esc(d.changed_by)}</p>`:''}${d.cog_available?'':'<p class="note">Hinweis: Das Teammeeting-Modul ist im Bot nicht geladen, nur der Chat-Schalter wird gesetzt.</p>'}`;
+  $('teammeetingStatus').innerHTML=`<p><b>Status:</b> ${d.enabled?'🟢 Aktiv':'🔴 Deaktiviert'}</p>${d.changed_at?`<p class="note">Zuletzt geändert: ${esc(fmt(d.changed_at))} von ${esc(d.changed_by)}</p>`:''}`;
   $('teammeetingOn').disabled=!!d.enabled;$('teammeetingOff').disabled=!d.enabled;
+  const s=d.settings||{};
+  $('tmAuto').checked=s.auto!==false;$('tmPing').checked=s.ping_roles!==false;
+  $('tmWeekday').value=String(s.weekday??2);$('tmTime').value=s.time||'20:00';
+  $('tmAnnounce').value=Number(s.announce_hours||24);$('tmReminder').value=Number(s.reminder_minutes??60);
+  $('tmTitle').value=s.title||'';$('tmNote').value=s.note||'';
+  $('tmChannel').innerHTML='<option value="">Kein Kanal gewählt</option>'+(d.channels||[]).map(c=>`<option value="${esc(c.id)}"${String(c.id)===String(s.channel_id)?' selected':''}>#${esc(c.name)}</option>`).join('');
+  fillMultiSelect('tmRoles',d.roles||[],(s.role_ids||[]).map(String),'role');
+  $('tmNextAuto').textContent=s.auto!==false?('Nächster regulärer Termin: '+tmFmt(d.next_auto)):'Automatische Termine sind aus.';
+  const c=d.current;
+  $('tmCurrent').innerHTML=c?'<b>Geplantes Teammeeting</b>'+tmMeetingHtml(c)+`<div class="grid2" style="margin-top:8px"><label style="display:block">Verschieben auf<input id="tmMove" type="datetime-local" style="width:100%"></label><label style="display:block">Grund beim Absagen (optional)<input id="tmReason" type="text" maxlength="300" style="width:100%"></label></div><div class="row" style="gap:10px;margin-top:10px;flex-wrap:wrap">${c.url?`<a class="btn sm" href="${esc(c.url)}" target="_blank" rel="noopener">In Discord öffnen</a>`:''}<button class="btn sm" type="button" data-tm-action="erinnerung">⏰ Offene erinnern</button><button class="btn sm" type="button" data-tm-action="neu_senden">📨 Nachricht neu senden</button><button class="btn sm" type="button" data-tm-action="verschieben">📅 Verschieben</button><button class="btn sm danger" type="button" data-tm-action="absagen">❌ Absagen</button><button class="btn sm" type="button" data-tm-action="abschliessen">✔ Abschließen</button></div>`:'<b>Geplantes Teammeeting</b><div class="empty" style="margin-top:8px">Aktuell ist kein Teammeeting angesetzt.</div>';
+  const l=d.last;
+  $('tmLast').innerHTML=l?`<b>Letztes Teammeeting (${l.status==='abgesagt'?'abgesagt':'stattgefunden'})</b>${tmMeetingHtml(l)}${l.cancel_reason?`<p class="note">Grund: ${esc(l.cancel_reason)}</p>`:''}`:'<b>Letztes Teammeeting</b><div class="empty" style="margin-top:8px">Noch keins vorhanden.</div>';
  }catch(e){toast(e.message,true);$('teammeetingStatus').innerHTML=emptyHtml('Konnte nicht geladen werden.',true)}
 }
 async function setTeammeeting(enabled){
  if(!await ask(enabled?'Teammeeting aktivieren':'Teammeeting deaktivieren',enabled?'Das Teammeeting-System wird für diesen Server eingeschaltet.':'Das Teammeeting-System wird für diesen Server ausgeschaltet.',enabled?'Aktivieren':'Deaktivieren',!enabled))return;
  try{await api('/api/guilds/'+currentGuildId+'/teammeeting',{method:'POST',body:JSON.stringify({enabled})});toast(enabled?'Teammeeting aktiviert.':'Teammeeting deaktiviert.');await loadTeammeeting()}catch(e){toast(e.message,true)}
 }
+async function saveTeammeeting(){
+ const body={auto:$('tmAuto').checked,ping_roles:$('tmPing').checked,channel_id:$('tmChannel').value,weekday:Number($('tmWeekday').value),time:$('tmTime').value||'20:00',announce_hours:Number($('tmAnnounce').value||24),reminder_minutes:Number($('tmReminder').value||0),role_ids:selectedValues('tmRoles'),title:$('tmTitle').value,note:$('tmNote').value};
+ try{await api('/api/guilds/'+currentGuildId+'/teammeeting/einstellungen',{method:'POST',body:JSON.stringify(body)});toast('Teammeeting-Einstellungen gespeichert.');await loadTeammeeting()}catch(e){toast(e.message,true)}
+}
+async function createTeammeeting(){
+ const start=$('tmStart').value;if(!start){toast('Bitte einen Zeitpunkt wählen.',true);return}
+ try{const r=await api('/api/guilds/'+currentGuildId+'/teammeeting/erstellen',{method:'POST',body:JSON.stringify({start,title:$('tmTitleNew').value,note:$('tmNoteNew').value||null,channel_id:$('tmChannel').value||null})});toast(r.message||'Teammeeting angesetzt.');$('tmStart').value='';$('tmTitleNew').value='';$('tmNoteNew').value='';await loadTeammeeting()}catch(e){toast(e.message,true)}
+}
+$('tmCurrent').addEventListener('click',async e=>{
+ const b=e.target.closest('[data-tm-action]');if(!b)return;
+ const aktion=b.dataset.tmAction;const body={action:aktion};
+ if(aktion==='verschieben'){body.start=$('tmMove').value;if(!body.start){toast('Bitte zuerst den neuen Zeitpunkt wählen.',true);return}}
+ if(aktion==='absagen'){if(!await ask('Teammeeting absagen','Das Teammeeting wird abgesagt und im Kanal als abgesagt markiert.','Absagen',true))return;body.reason=$('tmReason').value}
+ if(aktion==='abschliessen'&&!await ask('Teammeeting abschließen','Das Teammeeting wird als stattgefunden abgeschlossen.','Abschließen'))return;
+ b.disabled=true;
+ try{const r=await api('/api/guilds/'+currentGuildId+'/teammeeting/aktion',{method:'POST',body:JSON.stringify(body)});toast(r.message||'Erledigt.');await loadTeammeeting()}catch(err){toast(err.message,true);b.disabled=false}
+});
 $('auditReload').addEventListener('click',loadAudit);$('auditLimit').addEventListener('change',loadAudit);$('auditSearch').addEventListener('input',renderAudit);
 $('teammeetingReload').addEventListener('click',loadTeammeeting);$('teammeetingOn').addEventListener('click',()=>setTeammeeting(true));$('teammeetingOff').addEventListener('click',()=>setTeammeeting(false));
+$('tmSave').addEventListener('click',saveTeammeeting);$('tmCreate').addEventListener('click',createTeammeeting);
 async function loadGiveaways(){
  const list=$('giveawayList'),channel=$('giveawayChannel');
  try{
