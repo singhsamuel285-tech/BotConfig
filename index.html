@@ -799,9 +799,15 @@ let rolePermissionData={roles:[],role_permissions:{}};
 let currentWebsitePermissions={};
 const WEBSITE_PERMISSION_ALLOWED_ROLE_IDS=new Set(['1534440530765811734','1534440530765811733']);
 const WEBSITE_PERMISSION_ALLOWED_USER_IDS=new Set(['1189145579280945172','1491125707584045167','1184535023756525743']);
-const WEBSITE_TABS=[
- ['verify','✅ Verify'],['status','🟢 Bot-Status'],['tickets','🎫 Tickets'],['bewerbungen','📨 Bewerbungen'],['kuendigungen','📝 Kündigungen'],['teamliste','👥 Teamliste'],['giveaways','🎉 Giveaways'],['activity_view','📋 Activity-Check'],['ai_knowledge','🧠 KI-Wissen']
-].map(([key,label])=>({key,label,sub:key==='ai_knowledge'?[]:key==='activity_view'?[['activity_settings','Einstellungen ändern'],['activity_channel','Kanal ändern'],['activity_start','Check manuell starten'],['activity_resend','Nachricht erneut senden']]:[[key+'_edit','Bearbeiten und Aktionen ausführen']]}));
+const WEBSITE_ACTIVITY_SUB=[['activity_settings','Einstellungen ändern'],['activity_channel','Kanal ändern'],['activity_start','Check manuell starten'],['activity_resend','Nachricht erneut senden']];
+function websiteTabs(){
+ return [...document.querySelectorAll('.tab[data-view]')].map(tab=>{
+  const view=tab.dataset.view,key=tab.dataset.permission||view.replace(/-/g,'_');
+  const fest=view==='overview'?'Immer sichtbar':(tab.hasAttribute('data-master-only')||tab.hasAttribute('data-permission-tab-only')||key==='anti_raid')?'Geschützt, wird nicht über Rollen vergeben':'';
+  const sub=fest||key==='ai_knowledge'?[]:key==='activity_view'?WEBSITE_ACTIVITY_SUB:[[key+'_edit','Bearbeiten und Aktionen ausführen']];
+  return {tab,view,key,fest,sub,label:tab.textContent.trim()};
+ });
+}
 const WEBSITE_EXTRA=[['ai','KI-Kanäle und Chat-Einstellungen verwalten'],['config','Serverkonfiguration bearbeiten'],['say','Nachrichten in Discord-Kanäle senden'],['dm','Direktnachrichten über den Bot senden']];
 const ROLE_PERMISSION_MODULES=[
  {key:'say_dm',label:'Nachrichten',commands:[['dm','Direktnachrichten senden'],['say','Nachricht in Kanal senden']]},
@@ -1388,12 +1394,12 @@ function renderWebsitePermissionEditor(){
  const ids=selectedWebsitePermissionRoleIds(),editor=$('websitePermissionsEditor');
  if(!ids.length){editor.innerHTML=emptyHtml('Wähle mindestens eine Rolle aus.');$('websitePermissionsSave').disabled=true;return}
  const werte=(rolePermissionData.website_effective||{})[ids[0]]||{};
- const box=(key,label,extra='')=>`<label class="row" style="gap:10px;margin:6px 0;${extra}"><input type="checkbox" data-web-recht="${key}"${werte[key]?' checked':''} style="width:18px;height:18px"><span>${esc(label)}</span></label>`;
+ const box=(key,label,extra='')=>`<label class="row" style="gap:10px;margin:6px 0;${extra}"><input type="checkbox" data-web-recht="${key}"${(werte[key]??key.endsWith('_edit'))?' checked':''} style="width:18px;height:18px"><span>${esc(label)}</span></label>`;
  const tile=inhalt=>`<div class="tile" style="display:block;margin-bottom:12px">${inhalt}</div>`;
  let html='';
  if(ids.length>1){const first=(rolePermissionData.roles||[]).find(r=>String(r.role_id)===ids[0]);html+=`<p class="note">Gemeinsame Bearbeitung für ${ids.length} Rollen. Ausgangswerte: ${esc(first?.name||'erste ausgewählte Rolle')}.</p>`}
  html+=tile(box('access','Darf auf Webseite zugreifen'));
- for(const t of WEBSITE_TABS)html+=tile(`<b>${esc(t.label)}</b>${box(t.key,'Tab sehen')}<div data-web-sub="${t.key}">${t.sub.map(([k,l])=>box(k,l,'padding-left:28px')).join('')}</div>`);
+ for(const t of websiteTabs())html+=tile(t.fest?`<b>${esc(t.label)}</b><p class="note">${t.fest}</p>`:`<b>${esc(t.label)}</b>${box(t.key,'Tab sehen')}<div data-web-sub="${t.key}">${t.sub.map(([k,l])=>box(k,l,'padding-left:28px')).join('')}</div>`);
  html+=tile('<b>Weitere Rechte</b>'+WEBSITE_EXTRA.map(([k,l])=>box(k,l)).join(''));
  editor.innerHTML=html;$('websitePermissionsSave').disabled=false;
  const sync=()=>editor.querySelectorAll('[data-web-sub]').forEach(d=>{d.hidden=!editor.querySelector(`[data-web-recht="${d.dataset.webSub}"]`).checked});
@@ -1460,7 +1466,12 @@ function applyWebsiteTabPermissions(){
   document.querySelectorAll('.tab[data-permission]').forEach(tab=>{tab.hidden=!currentGuildPermissions[tab.dataset.permission]});
   document.querySelectorAll('.tab[data-master-only]').forEach(tab=>{tab.hidden=!state.user?.is_master});
   document.querySelectorAll('.tab[data-permission-tab-only]').forEach(tab=>{tab.hidden=!currentGuildPermissions.permission_tabs});
-  WEBSITE_TABS.forEach(t=>{const view=$('view-'+t.key.replace('activity_view','activity').replace('_','-'));if(view&&t.key!=='activity_view')view.classList.toggle('nur-lesen',t.sub.length>0&&!currentGuildPermissions[t.key+'_edit'])});
+  websiteTabs().forEach(t=>{
+   if(t.fest)return;
+   t.tab.hidden=!(state.user?.is_master||currentGuildPermissions[t.key]);
+   const view=$('view-'+t.view);
+   if(view&&t.key!=='activity_view')view.classList.toggle('nur-lesen',t.sub.length>0&&!state.user?.is_master&&!currentGuildPermissions[t.key+'_edit']);
+  });
   const active=document.querySelector('.tab.active');if(active?.hidden)switchView('overview');
 }
 async function start(){
