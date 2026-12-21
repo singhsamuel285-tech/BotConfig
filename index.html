@@ -842,6 +842,7 @@ function ask(title,text,okLabel='Bestätigen',danger=false){
 
 async function api(path,options={}){
  if(!state.token)throw new Error('Du bist nicht angemeldet.');
+ if((options.method||'GET').toUpperCase()!=='GET'&&!/^\/api\/(ich|auth|besucher|aenderungen)|transcript-auth/.test(path)&&document.querySelector('.view.active.nur-lesen'))throw new Error('Du darfst hier nur ansehen, nicht bearbeiten.');
  const headers={Authorization:'Bearer '+state.token};
  if(options.body!==undefined)headers['Content-Type']='application/json';
  let res;
@@ -1267,7 +1268,12 @@ $('tmCurrent').addEventListener('click',async e=>{
  b.disabled=true;
  try{const r=await api('/api/guilds/'+currentGuildId+'/teammeeting/aktion',{method:'POST',body:JSON.stringify(body)});toast(r.message||'Erledigt.');await loadTeammeeting()}catch(err){toast(err.message,true);b.disabled=false}
 });
-$('auditReload').addEventListener('click',loadAudit);$('auditLimit').addEventListener('change',loadAudit);$('auditSearch').addEventListener('input',renderAudit);
+$('auditReload').addEventListener('click',loadAudit);
+const undoBox=document.createElement('div');undoBox.className='card';undoBox.hidden=true;$('view-audit').prepend(undoBox);
+const undoWert=v=>v===undefined?'(leer)':v===true?'an':v===false?'aus':esc(JSON.stringify(v).slice(0,160));
+async function loadUndo(){undoBox.hidden=!state.user?.is_master;if(undoBox.hidden)return;try{const l=await api('/api/aenderungen');undoBox.innerHTML='<h2>↩️ Änderungen zurücksetzen</h2>'+(l.map(e=>`<div style="margin:12px 0"><div class="row" style="justify-content:space-between;gap:10px"><span><b>${esc(e.titel)}</b> · ${esc(e.wer)} · ${new Date(e.zeit*1000).toLocaleString('de-DE')}</span>${e.zurueck?'<span class="note">zurückgesetzt</span>':`<button type="button" class="btn sm danger" data-undo="${e.id}">Zurücksetzen</button>`}</div>${e.teile.flatMap(t=>t.diff).slice(0,30).map(d=>`<div class="note">${esc(d.pfad.join(' › '))}: ${undoWert(d.alt)} → ${undoWert(d.neu)}</div>`).join('')}</div>`).join('')||'<div class="note">Noch keine Änderungen</div>')}catch(e){toast(e.message,true)}}
+undoBox.addEventListener('click',async ev=>{const b=ev.target.closest('[data-undo]');if(!b||!await ask('Zurücksetzen','Diese Änderung wirklich zurücksetzen?','Zurücksetzen',true))return;try{await api('/api/aenderungen',{method:'POST',body:JSON.stringify({id:b.dataset.undo})});toast('Zurückgesetzt');loadUndo();loadAudit()}catch(x){toast(x.message,true)}});
+$('auditReload').addEventListener('click',loadUndo);$('auditLimit').addEventListener('change',loadAudit);$('auditSearch').addEventListener('input',renderAudit);
 $('teammeetingReload').addEventListener('click',loadTeammeeting);$('teammeetingOn').addEventListener('click',()=>setTeammeeting(true));$('teammeetingOff').addEventListener('click',()=>setTeammeeting(false));
 $('tmSave').addEventListener('click',saveTeammeeting);$('tmCreate').addEventListener('click',createTeammeeting);
 async function loadGiveaways(){
@@ -1844,7 +1850,7 @@ function switchView(v){
  if(v==='teamliste')loadTeamliste();
  if(v==='giveaways')loadGiveaways();
  if(v==='activity')loadActivity();
- if(v==='audit')loadAudit();
+ if(v==='audit'){loadAudit();loadUndo()}
  if(v==='teammeeting')loadTeammeeting();
  if(v==='role-permissions')loadRolePermissions();
  if(v==='website-permissions')loadWebsitePermissions();
