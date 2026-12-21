@@ -334,11 +334,11 @@ kbd{position:absolute;right:11px;top:50%;transform:translateY(-50%);font-size:10
 <button class="tab" type="button" data-view="teamliste" data-permission="teamliste">👥 Teamliste</button>
 <button class="tab" type="button" data-view="giveaways" data-permission="giveaways">🎉 Giveaways</button>
 <button class="tab" type="button" data-view="activity" data-permission="activity_view">📋 Activity-Check</button>
-<button class="tab" type="button" data-view="audit" data-master-only="1">🧾 Audit-Log</button>
-<button class="tab" type="button" data-view="teammeeting" data-master-only="1">🗓️ Teammeeting</button>
-<button class="tab" type="button" data-view="role-permissions" data-permission-tab-only="1">🔐 Rollenrechte</button>
-<button class="tab" type="button" data-view="website-permissions" data-permission-tab-only="1">🌐 Webseitenrechte</button>
-<button class="tab" type="button" data-view="servers" data-master-only="1">➕ Server</button>
+<button class="tab" type="button" data-view="audit" data-permission="audit">🧾 Audit-Log</button>
+<button class="tab" type="button" data-view="teammeeting" data-permission="teammeeting">🗓️ Teammeeting</button>
+<button class="tab" type="button" data-view="role-permissions" data-permission="role_permissions">🔐 Rollenrechte</button>
+<button class="tab" type="button" data-view="website-permissions" data-permission="website_permissions">🌐 Webseitenrechte</button>
+<button class="tab" type="button" data-view="servers" data-permission="servers">➕ Server</button>
 <button class="tab" type="button" data-view="ai-knowledge" data-permission="ai_knowledge">🧠 KI-Wissen</button>
 </nav>
 
@@ -588,7 +588,7 @@ kbd{position:absolute;right:11px;top:50%;transform:translateY(-50%);font-size:10
   <div class="tile" style="display:block;margin-bottom:14px">
    <label style="display:block;font-size:12px;font-weight:800;margin-bottom:8px">Festgelegte Discord-Rollen auswählen</label>
    <select id="websitePermissionsRole" multiple data-all style="width:100%"><option value="">Rollen werden geladen …</option></select>
-   <p class="note">Angezeigt werden ausschließlich die festgelegten Rollen Leitungsebene und Kugelfisch. Mehrere Rollen gleichzeitig auswählen. Beim Speichern werden nur die ausgewählten Rollen geändert. Serverinhaber, Projektinhaber und BotDev sind über ihre festgelegten Discord-IDs zusätzlich berücksichtigt. BotDev-only-Bereiche bleiben gesperrt.</p>
+   <p class="note">Angezeigt werden ausschließlich die festgelegten Rollen Leitungsebene und Kugelfisch. Mehrere Rollen gleichzeitig auswählen. Beim Speichern werden nur die ausgewählten Rollen geändert. Serverinhaber, Projektinhaber und BotDev sind über ihre festgelegten Discord-IDs zusätzlich berücksichtigt.</p>
   </div>
   <div id="websitePermissionsEditor"><div class="empty">Wähle mindestens eine Rolle aus.</div></div>
   <div class="row" style="justify-content:flex-end;margin-top:16px"><button class="btn primary" id="websitePermissionsSave" type="button" disabled>Website-Rechte speichern</button></div>
@@ -803,8 +803,8 @@ const WEBSITE_ACTIVITY_SUB=[['activity_settings','Einstellungen ändern'],['acti
 function websiteTabs(){
  return [...document.querySelectorAll('.tab[data-view]')].map(tab=>{
   const view=tab.dataset.view,key=tab.dataset.permission||view.replace(/-/g,'_');
-  const fest=view==='overview'?'Immer sichtbar':(tab.hasAttribute('data-master-only')||tab.hasAttribute('data-permission-tab-only')||key==='anti_raid')?'Geschützt, wird nicht über Rollen vergeben':'';
-  const sub=fest||key==='ai_knowledge'?[]:key==='activity_view'?WEBSITE_ACTIVITY_SUB:[[key+'_edit','Bearbeiten und Aktionen ausführen']];
+  const fest=view==='overview'?'Immer sichtbar':'';
+  const sub=fest||key==='ai_knowledge'||key==='audit'?[]:key==='activity_view'?WEBSITE_ACTIVITY_SUB:[[key+'_edit','Bearbeiten und Aktionen ausführen']];
   return {tab,view,key,fest,sub,label:tab.textContent.trim()};
  });
 }
@@ -2000,7 +2000,7 @@ v.addEventListener('change',e=>{if(e.target.id==='ichOben')cfg.oben=e.target.che
 q('#ichSave').onclick=()=>senden(Object.fromEntries([...v.querySelectorAll('[data-p]')].map(f=>[f.dataset.p,f.value])));
 q('#ichDel').onclick=()=>senden({});
 const box=document.createElement('article');box.className='card';box.innerHTML='<h2>👀 Wer war auf der Webseite</h2><div id="besucher"></div>';vorlage.prepend(box);
-const besucher=async()=>{try{const d=await api('/api/besucher'),f=t=>new Date(t*1000).toLocaleString('de-DE');box.querySelector('#besucher').innerHTML=d.liste.map(e=>`<div>${d.jetzt-e.bis<=90?'🟢':'⚪'} <b>${esc(e.name)}</b> · ${f(e.von)} – ${d.jetzt-e.bis<=90?'jetzt online':f(e.bis)}</div>`).join('')||'Noch niemand'}catch(e){}};
+const besucher=async()=>{box.hidden=!state.user?.is_master;if(box.hidden)return;try{const d=await api('/api/besucher'),f=t=>new Date(t*1000).toLocaleString('de-DE');box.querySelector('#besucher').innerHTML=d.liste.map(e=>`<div>${d.jetzt-e.bis<=90?'🟢':'⚪'} <b>${esc(e.name)}</b> · ${f(e.von)} – ${d.jetzt-e.bis<=90?'jetzt online':f(e.bis)}</div>`).join('')||'Noch niemand'}catch(e){}};
 let gestartet=false;
 const puls=async()=>{if(!state.token||!state.user)return;try{await api('/api/ich/'+currentGuildId+'/anwesend',{method:'POST',body:'{}'})}catch(e){}if(state.user.is_master&&vorlage.classList.contains('active'))besucher();if(!gestartet){gestartet=true;const s=nav.querySelector(`.tab[data-view="${cfg.start}"]`);if(s&&!s.hidden&&cfg.start!=='overview')s.click()}};
 nav.querySelector('[data-view=audit]')?.addEventListener('click',besucher);
