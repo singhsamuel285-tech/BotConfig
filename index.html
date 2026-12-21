@@ -849,7 +849,7 @@ async function api(path,options={}){
  catch(e){setApi(false);throw new Error('Verbindung zur Bot-API fehlgeschlagen. Prüfe '+API_BASE+'/api/health und ob der Bot läuft.')}
  setApi(true);
  const data=await res.json().catch(()=>({}));
- if(res.status===401){safe.del(SESSION_KEY);state.token='';throw new Error('Sitzung abgelaufen. Bitte melde dich erneut an.')}
+ if(res.status===401){safe.del(SESSION_KEY);state.token='';showLogin();const m=data.error&&data.error!=='Nicht angemeldet'?data.error:'Sitzung abgelaufen. Bitte melde dich erneut an.';toast(m,true);throw new Error(m)}
  if(!res.ok)throw new Error(data.error||data.message||('API-Fehler '+res.status));
  return data;
 }
@@ -1999,12 +1999,20 @@ try{fuellen((await api(pfad())).profile);q('#ichProfil').hidden=false}catch(e){q
 v.addEventListener('change',e=>{if(e.target.id==='ichOben')cfg.oben=e.target.checked;else if(e.target.id==='ichStart')cfg.start=e.target.value;else if(e.target.closest('#ichSeiten'))cfg.weg=[...v.querySelectorAll('#ichSeiten input:not(:checked)')].map(c=>c.value);else return;merken();anwenden()});
 q('#ichSave').onclick=()=>senden(Object.fromEntries([...v.querySelectorAll('[data-p]')].map(f=>[f.dataset.p,f.value])));
 q('#ichDel').onclick=()=>senden({});
-const box=document.createElement('article');box.className='card';box.innerHTML='<h2>👀 Wer war auf der Webseite</h2><div id="besucher"></div>';vorlage.prepend(box);
-const besucher=async()=>{box.hidden=!state.user?.is_master;if(box.hidden)return;try{const d=await api('/api/besucher'),f=t=>new Date(t*1000).toLocaleString('de-DE');box.querySelector('#besucher').innerHTML=d.liste.map(e=>`<div>${d.jetzt-e.bis<=90?'🟢':'⚪'} <b>${esc(e.name)}</b> · ${f(e.von)} – ${d.jetzt-e.bis<=90?'jetzt online':f(e.bis)}</div>`).join('')||'Noch niemand'}catch(e){}};
+const box=document.createElement('article');box.className='card';box.innerHTML='<h2>👀 Wer ist auf der Webseite</h2><div id="besucher"></div>';vorlage.prepend(box);
+const liste=box.querySelector('#besucher');
+liste.insertAdjacentHTML('beforebegin','<div class="row" style="gap:8px;flex-wrap:wrap;margin-bottom:10px"><select id="sperrDauer"><option value="1">1 Stunde</option><option value="24">1 Tag</option><option value="168">7 Tage</option><option value="0">Dauerhaft</option></select><input id="sperrGrund" maxlength="200" placeholder="Grund für die Sperre (optional)" style="flex:1;min-width:200px"></div>');
+const besucher=async()=>{box.hidden=!state.user?.is_master;if(box.hidden)return;try{const d=await api('/api/besucher'),f=t=>new Date(t*1000).toLocaleString('de-DE'),da=new Set(),weg=new Set(d.gesperrt.map(g=>g.id));
+const knopf=(a,e,t,k='')=>`<button type="button" class="btn sm ${k}" data-aktion="${a}" data-id="${esc(e.id)}" data-name="${esc(e.name)}">${t}</button>`;
+const zeile=(inhalt,knoepfe)=>`<div class="row" style="gap:8px;justify-content:space-between;flex-wrap:wrap;margin:6px 0"><span>${inhalt}</span><span>${knoepfe}</span></div>`;
+const personen=d.liste.filter(e=>!da.has(e.id)&&da.add(e.id)&&!weg.has(e.id)).map(e=>{const an=d.jetzt-e.bis<=90;return zeile(`${an?'🟢':'⚪'} <b>${esc(e.name)}</b> · ${an?'online seit '+f(e.von):'zuletzt '+f(e.bis)}`,e.id===String(state.user.user_id)?'':knopf('raus',e,'Rauswerfen')+' '+knopf('sperren',e,'Sperren','danger'))}).join('');
+const sperren=d.gesperrt.map(g=>zeile(`⛔ <b>${esc(g.name)}</b> · ${esc(g.text.replace('Du bist ',''))}`,knopf('entsperren',g,'Entsperren'))).join('');
+liste.innerHTML=(personen||'Noch niemand')+(sperren?'<h3>Gesperrt</h3>'+sperren:'')}catch(e){}};
+liste.addEventListener('click',async ev=>{const b=ev.target.closest('[data-aktion]');if(!b)return;const{aktion,id,name}=b.dataset,wort={raus:'Rauswerfen',sperren:'Sperren',entsperren:'Entsperren'}[aktion];if(!await ask(wort,name+' wirklich '+wort.toLowerCase()+'?',wort,aktion!=='entsperren'))return;try{await api('/api/besucher',{method:'POST',body:JSON.stringify({aktion,id,name,stunden:box.querySelector('#sperrDauer').value,grund:box.querySelector('#sperrGrund').value})});toast('Erledigt: '+name);besucher()}catch(x){toast(x.message,true)}});
 let gestartet=false;
 const puls=async()=>{if(!state.token||!state.user)return;try{await api('/api/ich/'+currentGuildId+'/anwesend',{method:'POST',body:'{}'})}catch(e){}if(state.user.is_master&&vorlage.classList.contains('active'))besucher();if(!gestartet){gestartet=true;const s=nav.querySelector(`.tab[data-view="${cfg.start}"]`);if(s&&!s.hidden&&cfg.start!=='overview')s.click()}};
 nav.querySelector('[data-view=audit]')?.addEventListener('click',besucher);
-anwenden();setTimeout(puls,3000);setInterval(puls,30000)})();
+anwenden();setTimeout(puls,3000);setInterval(puls,10000)})();
 </script>
 <style>
 .zp{display:flex;flex-wrap:wrap;gap:8px;align-items:center;border:1px solid #273040;border-radius:12px;padding:12px;margin:8px 0}
