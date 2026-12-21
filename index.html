@@ -1948,5 +1948,79 @@ document.querySelectorAll('select[multiple]').forEach(select=>{if(!select.closes
  if(state.token){try{await start()}catch(e){showLogin();toast(e.message,true)}}
 })();
 </script>
+<style>
+main{width:min(100%,1720px);padding:18px 16px 50px}
+.view .card{padding:18px}
+.tabs .tab{padding:7px 12px}
+.tabkat{font-size:10px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#6b7787;padding:12px 12px 3px;white-space:nowrap;align-self:center}
+.tabkat[hidden]{display:none}
+@media(min-width:900px){.tabkat{align-self:stretch}#view-activity.active .tile{margin-bottom:10px!important}}
+</style>
+<script>
+(()=>{const nav=document.querySelector('nav.tabs');if(!nav)return;
+const kat=[['Allgemein',['overview','status','audit','servers']],['Mitglieder',['verify','bewerbungen','kuendigungen']],['Team',['teamliste','activity','teammeeting']],['Support & Schutz',['tickets','anti-raid']],['Community',['giveaways','ai-knowledge']],['Rechte',['role-permissions','website-permissions']]];
+const gruppen=kat.map(([name,views])=>{const t=document.createElement('div');t.className='tabkat';t.textContent=name;const tabs=views.map(v=>nav.querySelector(`.tab[data-view="${v}"]`)).filter(Boolean);nav.append(t,...tabs);return[t,tabs]});
+const pruefen=()=>gruppen.forEach(([t,tabs])=>{const h=tabs.every(b=>b.hidden||b.style.display==='none');if(t.hidden!==h)t.hidden=h});
+new MutationObserver(pruefen).observe(nav,{subtree:true,attributes:true,attributeFilter:['hidden','style']});pruefen()})();
+</script>
+<style>
+.tab.weg{display:none!important}
+body.tabsoben .panel.open{display:block}
+body.tabsoben .panel.open>.tabs{flex-direction:row;position:static;max-height:none;overflow-x:auto;margin-bottom:14px}
+body.tabsoben .panel.open>.tabs .tab{width:auto;white-space:nowrap}
+body.tabsoben .tabkat{display:none}
+#view-ich input[type=text],#view-ich textarea{width:100%;margin-bottom:8px}
+</style>
+<script>
+(()=>{const nav=document.querySelector('nav.tabs'),vorlage=document.getElementById('view-audit');if(!nav||!vorlage)return;
+const lies=()=>{try{return JSON.parse(localStorage.getItem('eurp_ich'))||{}}catch(e){return{}}};
+let cfg=Object.assign({oben:false,weg:[],start:'overview'},lies());
+const merken=()=>{try{localStorage.setItem('eurp_ich',JSON.stringify(cfg))}catch(e){}};
+const tab=document.createElement('button');tab.className='tab';tab.type='button';tab.dataset.view='ich';tab.textContent='⚙️ Persönlich';nav.append(tab);
+const v=document.createElement('section');v.className='view';v.id='view-ich';
+v.innerHTML=`<article class="card"><h2>⚙️ Persönliche Einstellungen</h2><p><label><input type="checkbox" id="ichOben"> Tab-Leiste oben (von links nach rechts)</label></p><p><label>Startseite <select id="ichStart"></select></label></p><b>Sichtbare Seiten</b><div id="ichSeiten"></div></article>
+<article class="card" id="ichProfil" hidden><h2>👥 Meine Teamliste-Details</h2><input type="text" data-p="name" placeholder="Name"><input type="text" data-p="role_label" placeholder="Rolle"><textarea data-p="info" rows="4" placeholder="Info"></textarea><input type="text" data-p="avatar_url" placeholder="Profilbild-URL (https://)"><div class="row"><button class="btn primary" id="ichSave" type="button">Speichern</button><button class="btn" id="ichDel" type="button">Löschen</button></div></article>`;
+vorlage.after(v);
+const q=s=>v.querySelector(s),tabs=()=>[...nav.querySelectorAll('.tab:not([data-view=ich])')];
+const anwenden=()=>{document.body.classList.toggle('tabsoben',cfg.oben);tabs().forEach(b=>b.classList.toggle('weg',cfg.weg.includes(b.dataset.view)))};
+const pfad=()=>'/api/ich/'+currentGuildId+'/profil';
+const fuellen=p=>v.querySelectorAll('[data-p]').forEach(f=>f.value=p[f.dataset.p]||'');
+const senden=async daten=>{try{const d=await api(pfad(),{method:'POST',body:JSON.stringify(daten)});fuellen(d.profile);toast('Gespeichert')}catch(e){toast(e.message,true)}};
+tab.onclick=async()=>{switchView('ich');
+const liste=tabs().filter(b=>!b.hidden);
+q('#ichOben').checked=cfg.oben;
+q('#ichStart').innerHTML=liste.map(b=>`<option value="${b.dataset.view}">${b.textContent}</option>`).join('');q('#ichStart').value=cfg.start;
+q('#ichSeiten').innerHTML=liste.map(b=>`<label style="display:block"><input type="checkbox" value="${b.dataset.view}"${cfg.weg.includes(b.dataset.view)?'':' checked'}> ${b.textContent}</label>`).join('');
+try{fuellen((await api(pfad())).profile);q('#ichProfil').hidden=false}catch(e){q('#ichProfil').hidden=true}};
+v.addEventListener('change',e=>{if(e.target.id==='ichOben')cfg.oben=e.target.checked;else if(e.target.id==='ichStart')cfg.start=e.target.value;else if(e.target.closest('#ichSeiten'))cfg.weg=[...v.querySelectorAll('#ichSeiten input:not(:checked)')].map(c=>c.value);else return;merken();anwenden()});
+q('#ichSave').onclick=()=>senden(Object.fromEntries([...v.querySelectorAll('[data-p]')].map(f=>[f.dataset.p,f.value])));
+q('#ichDel').onclick=()=>senden({});
+const box=document.createElement('article');box.className='card';box.innerHTML='<h2>👀 Wer war auf der Webseite</h2><div id="besucher"></div>';vorlage.prepend(box);
+const besucher=async()=>{try{const d=await api('/api/besucher'),f=t=>new Date(t*1000).toLocaleString('de-DE');box.querySelector('#besucher').innerHTML=d.liste.map(e=>`<div>${d.jetzt-e.bis<=90?'🟢':'⚪'} <b>${esc(e.name)}</b> · ${f(e.von)} – ${d.jetzt-e.bis<=90?'jetzt online':f(e.bis)}</div>`).join('')||'Noch niemand'}catch(e){}};
+let gestartet=false;
+const puls=async()=>{if(!state.token||!state.user)return;try{await api('/api/ich/'+currentGuildId+'/anwesend',{method:'POST',body:'{}'})}catch(e){}if(state.user.is_master&&vorlage.classList.contains('active'))besucher();if(!gestartet){gestartet=true;const s=nav.querySelector(`.tab[data-view="${cfg.start}"]`);if(s&&!s.hidden&&cfg.start!=='overview')s.click()}};
+nav.querySelector('[data-view=audit]')?.addEventListener('click',besucher);
+anwenden();setTimeout(puls,3000);setInterval(puls,30000)})();
+</script>
+<style>
+.zp{display:flex;flex-wrap:wrap;gap:8px;align-items:center;border:1px solid #273040;border-radius:12px;padding:12px;margin:8px 0}
+.zp .rollen{width:100%;max-height:140px;overflow:auto;display:flex;flex-wrap:wrap;gap:4px 14px}
+</style>
+<script>
+(()=>{const view=document.getElementById('view-activity'),nav=document.querySelector('nav.tabs');if(!view||!nav)return;
+const box=document.createElement('article');box.className='card';box.hidden=true;
+box.innerHTML='<h2>🗓️ Automatische Checks</h2><div id="zpListe"></div><button class="btn" type="button" id="zpNeu">+ Neuer Check</button> <button class="btn primary" type="button" id="zpSave">Zeitpläne speichern</button>';
+view.prepend(box);
+let liste=[],rollen=[],kanaele=[];
+const opt=(a,w)=>a.map(([v,t])=>`<option value="${v}"${String(v)===String(w)?' selected':''}>${esc(t)}</option>`).join('');
+const zeige=()=>{box.querySelector('#zpListe').innerHTML=liste.map((z,i)=>`<div class="zp" data-i="${i}"><label><input type="checkbox" data-k="an"${z.an?' checked':''}> an</label><input data-k="name" value="${esc(z.name)}" placeholder="Name">alle<input type="number" data-k="wert" min="1" max="24" value="${z.wert}" style="width:64px"><select data-k="einheit">${opt([['weeks','Wochen'],['months','Monate']],z.einheit)}</select><select data-k="tag">${opt(z.einheit==='months'?Array.from({length:28},(_,n)=>[n+1,(n+1)+'. des Monats']):['Montag','Dienstag','Mittwoch','Donnerstag','Freitag','Samstag','Sonntag'].map((t,n)=>[n,t]),z.tag)}</select><input type="time" data-k="uhrzeit" value="${z.uhrzeit}">Dauer<input type="number" data-k="stunden" min="1" max="168" value="${z.stunden}" style="width:72px">Std.<select data-k="channel_id">${opt([['','Standardkanal'],...kanaele.map(c=>[c.id,'#'+c.name])],z.channel_id)}</select><button class="btn sm" type="button" data-weg>Löschen</button><div class="rollen">${rollen.map(r=>`<label><input type="checkbox" data-rolle="${r.id}"${z.role_ids.includes(r.id)?' checked':''}> ${esc(r.name)}</label>`).join('')}</div>${z.naechster&&z.an?`<small class="rollen">Nächster Start: ${new Date(z.naechster*1000).toLocaleString('de-DE')}</small>`:''}</div>`).join('')};
+const laden=async()=>{box.hidden=!state.user?.is_master;if(box.hidden)return;try{const d=await api('/api/guilds/'+currentGuildId+'/activity-check');rollen=d.roles;kanaele=d.channels;liste=(await api('/api/zeitplaene/'+currentGuildId)).liste;zeige()}catch(e){toast(e.message,true)}};
+box.addEventListener('change',e=>{const zeile=e.target.closest('.zp');if(!zeile)return;const z=liste[zeile.dataset.i],k=e.target.dataset.k;if(k){z[k]=k==='an'?e.target.checked:e.target.value;if(k==='einheit'){z.tag=z.einheit==='months'?1:0;zeige()}}else z.role_ids=[...zeile.querySelectorAll('[data-rolle]:checked')].map(c=>c.dataset.rolle)});
+box.addEventListener('click',async e=>{if(e.target.dataset.weg!==undefined){liste.splice(e.target.closest('.zp').dataset.i,1);zeige()}else if(e.target.id==='zpNeu'){liste.push({name:'Neuer Check',an:true,einheit:'weeks',wert:1,tag:0,uhrzeit:'20:00',stunden:24,role_ids:[],channel_id:''});zeige()}else if(e.target.id==='zpSave'){try{liste=(await api('/api/zeitplaene/'+currentGuildId,{method:'POST',body:JSON.stringify({liste})})).liste;zeige();toast('Gespeichert')}catch(x){toast(x.message,true)}}});
+nav.querySelector('[data-view=activity]')?.addEventListener('click',laden);
+document.getElementById('guildSelect')?.addEventListener('change',()=>setTimeout(()=>{if(view.classList.contains('active'))laden()},500));
+document.querySelectorAll('section.view').forEach(s=>{if(['view-overview','view-ich','view-audit','view-website-permissions','view-role-permissions'].includes(s.id))return;const b=document.createElement('button');b.className='btn sm rechtelink';b.type='button';b.textContent='🔐 Rechte für diesen Bereich';b.onclick=()=>{const t=nav.querySelector('[data-view=website-permissions]');if(t&&!t.hidden)t.click()};s.prepend(b)});
+nav.addEventListener('click',()=>{const t=nav.querySelector('[data-view=website-permissions]');document.querySelectorAll('.rechtelink').forEach(b=>b.hidden=!t||t.hidden)})})();
+</script>
 </body>
 </html>
