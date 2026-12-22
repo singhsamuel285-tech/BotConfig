@@ -2198,7 +2198,7 @@ for(const [name,views] of GRUPPEN){
  for(const v of views){const t=nav.querySelector('.tab[data-view="'+v+'"]');if(t){nav.insertBefore(t,letzter.nextSibling);letzter=t}}
  marke=letzter;
 }
-const sync=()=>labels.forEach(([l,views])=>{l.hidden=!views.some(v=>{const t=nav.querySelector('.tab[data-view="'+v+'"]');return t&&!t.hidden&&!t.classList.contains('weg')})});
+const sync=()=>labels.forEach(([l,views])=>{const h=!views.some(v=>{const t=nav.querySelector('.tab[data-view="'+v+'"]');return t&&!t.hidden&&!t.classList.contains('weg')});if(l.hidden!==h)l.hidden=h});
 new MutationObserver(sync).observe(nav,{attributes:true,subtree:true,attributeFilter:['hidden','class']});sync();
 })();
 </script>
