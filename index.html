@@ -331,6 +331,7 @@ kbd{position:absolute;right:11px;top:50%;transform:translateY(-50%);font-size:10
 <button class="tab" type="button" data-view="anti-raid" data-permission="anti_raid">🛡️ Anti-Raid</button>
 <button class="tab" type="button" data-view="bewerbungen" data-permission="bewerbungen">📨 Bewerbungen</button>
 <button class="tab" type="button" data-view="kuendigungen" data-permission="kuendigungen">📝 Kündigungen</button>
+<button class="tab" type="button" data-view="fraktionen" data-permission="fraktionen">🔰 Fraktionen</button>
 <button class="tab" type="button" data-view="teamliste" data-permission="teamliste">👥 Teamliste</button>
 <button class="tab" type="button" data-view="giveaways" data-permission="giveaways">🎉 Giveaways</button>
 <button class="tab" type="button" data-view="activity" data-permission="activity_view">📋 Activity-Check</button>
@@ -595,6 +596,21 @@ kbd{position:absolute;right:11px;top:50%;transform:translateY(-50%);font-size:10
  </article>
 </section>
 
+<section class="view" id="view-fraktionen">
+ <article class="card">
+  <div class="card-head"><div><h2>🔰 Fraktionen</h2><p>Hier geht alles wie bei den Befehlen: Kategorien anlegen, Fraktionen hinzufügen, bearbeiten und löschen. Die Fraktionsliste in Discord aktualisiert sich danach von selbst.</p></div><button class="btn" id="frakReload" type="button">↻ Aktualisieren</button></div>
+  <div class="tile" style="display:block"><b>Kategorien</b><p class="note">Nur hier angelegte Kategorien kannst du bei Fraktionen auswählen. Rang 10 steht ganz oben, 1 ganz unten.</p><div id="frakKats"></div>
+   <div class="row" style="gap:8px;flex-wrap:wrap;margin-top:10px"><input id="frakKatName" maxlength="60" placeholder="Neue Kategorie" style="flex:1;min-width:180px"><select id="frakKatRang"></select><button class="btn primary" id="frakKatSave" type="button">Kategorie speichern</button></div></div>
+  <div class="tile" style="display:block;margin-top:12px"><b id="frakFormTitle">Neue Fraktion</b>
+   <div class="row" style="gap:8px;flex-wrap:wrap;margin-top:8px"><input id="frakName" maxlength="80" placeholder="Name der Fraktion" style="flex:1;min-width:200px"><select id="frakKat"></select></div>
+   <div id="frakLeitung" class="row" style="gap:8px;flex-wrap:wrap;margin-top:8px"></div>
+   <datalist id="frakMitglieder"></datalist>
+   <div class="row" style="gap:8px;flex-wrap:wrap;margin-top:8px"><input id="frakDiscord" maxlength="200" placeholder="Discord-Link" style="flex:1;min-width:200px"><input id="frakStandort" maxlength="200" placeholder="Standort" style="flex:1;min-width:200px"></div>
+   <div class="row" style="gap:8px;margin-top:8px"><input id="frakInfos" maxlength="500" placeholder="Weitere Infos" style="flex:1"></div>
+   <div class="row" style="gap:8px;margin-top:10px"><button class="btn primary" id="frakSave" type="button">Fraktion speichern</button><button class="btn" id="frakNeu" type="button">Neu / Leeren</button><button class="btn" id="frakListe" type="button">Liste in Discord aktualisieren</button></div></div>
+  <div id="frakListe2" style="margin-top:12px"><div class="empty">Wird geladen …</div></div>
+ </article>
+</section>
 <section class="view" id="view-teamliste">
  <article class="card">
   <div class="card-head">
@@ -1847,6 +1863,7 @@ function switchView(v){
  if(v==='bewerbungen')loadBewerbungen();
  if(v==='kuendigungen')loadKuendigungen();
  if(v==='ai-knowledge')loadAiKnowledge();
+ if(v==='fraktionen')loadFraktionen();
  if(v==='teamliste')loadTeamliste();
  if(v==='giveaways')loadGiveaways();
  if(v==='activity')loadActivity();
@@ -1857,6 +1874,36 @@ function switchView(v){
  if(v==='servers')loadServers();
 }
 
+let frakDaten=null;
+const frakApi='/api/guilds/';
+const frakPost=async d=>{await api(frakApi+currentGuildId+'/fraktionen',{method:'POST',body:JSON.stringify(d)})};
+function frakLeer(){$('frakFormTitle').textContent='Neue Fraktion';$('frakName').value='';$('frakName').readOnly=false;$('frakKat').value='';['frakDiscord','frakStandort','frakInfos'].forEach(i=>$(i).value='');document.querySelectorAll('#frakLeitung input').forEach(i=>i.value='')}
+function frakLeitungWert(i){const t=i.value.trim();const m=frakDaten.mitglieder.find(x=>x.name===t||x.id===t);return m?m.id:''}
+async function loadFraktionen(){
+ $('frakListe2').innerHTML=loadingHtml();
+ try{
+  frakDaten=await api(frakApi+currentGuildId+'/fraktionen');
+  $('frakKatRang').innerHTML=[10,9,8,7,6,5,4,3,2,1].map(n=>`<option value="${n}">Rang ${n}</option>`).join('');
+  $('frakKat').innerHTML='<option value="">Andere Fraktionen (Standard)</option>'+frakDaten.kategorien.filter(k=>!k.fest).map(k=>`<option value="${esc(k.name)}">${esc(k.name)}</option>`).join('');
+  $('frakMitglieder').innerHTML=frakDaten.mitglieder.map(m=>`<option value="${esc(m.name)}"></option>`).join('');
+  if(!$('frakLeitung').children.length)$('frakLeitung').innerHTML=[1,2,3,4,5].map(n=>`<input list="frakMitglieder" placeholder="Leitung ${n}" style="flex:1;min-width:160px">`).join('');
+  $('frakKats').innerHTML=frakDaten.kategorien.map(k=>`<div class="row" style="justify-content:space-between;gap:8px;margin:4px 0"><span>🔰 <b>${esc(k.name)}</b>${k.rang?' · Rang '+k.rang:''}</span>${k.fest?'<span class="note">Standard</span>':`<button type="button" class="btn sm danger" data-kat-del="${esc(k.name)}">Löschen</button>`}</div>`).join('');
+  $('frakListe2').innerHTML=frakDaten.fraktionen.map(f=>`<div class="tile" style="display:block;margin-bottom:8px"><div class="row" style="justify-content:space-between;gap:8px;flex-wrap:wrap"><b>${f.leitung.length?'✅':'➖'} ${esc(f.name)}</b><span><button type="button" class="btn sm" data-frak-edit="${esc(f.name)}">Bearbeiten</button> <button type="button" class="btn sm danger" data-frak-del="${esc(f.name)}">Löschen</button></span></div><div class="note">🔰 ${esc(f.kategorie||frakDaten.standard)} · 👑 ${f.leitung.length?esc(f.leitung.map(l=>l.name).join(', ')):'Noch nicht besetzt'}${f.discord?' · 🎮 '+esc(f.discord):''}${f.standort?' · 📍 '+esc(f.standort):''}</div></div>`).join('')||emptyHtml('Noch keine Fraktionen.');
+ }catch(e){toast(e.message,true);$('frakListe2').innerHTML=emptyHtml('Konnte nicht geladen werden.',true)}
+}
+$('frakReload').addEventListener('click',loadFraktionen);
+$('frakNeu').addEventListener('click',frakLeer);
+$('frakListe').addEventListener('click',async()=>{try{await frakPost({aktion:'liste_aktualisieren'});toast('Liste in Discord aktualisiert.')}catch(e){toast(e.message,true)}});
+$('frakKatSave').addEventListener('click',async()=>{try{await frakPost({aktion:'kategorie_speichern',name:$('frakKatName').value,rang:$('frakKatRang').value});$('frakKatName').value='';toast('Kategorie gespeichert.');loadFraktionen()}catch(e){toast(e.message,true)}});
+$('frakSave').addEventListener('click',async()=>{try{await frakPost({aktion:'speichern',name:$('frakName').value,kategorie:$('frakKat').value,leitung:[...document.querySelectorAll('#frakLeitung input')].map(frakLeitungWert).filter(Boolean),discord:$('frakDiscord').value,standort:$('frakStandort').value,weitere_infos:$('frakInfos').value});toast('Fraktion gespeichert.');frakLeer();loadFraktionen()}catch(e){toast(e.message,true)}});
+$('view-fraktionen').addEventListener('click',async ev=>{
+ const kd=ev.target.closest('[data-kat-del]'),fe=ev.target.closest('[data-frak-edit]'),fd=ev.target.closest('[data-frak-del]');
+ try{
+  if(kd&&await ask('Kategorie löschen','Kategorie "'+kd.dataset.katDel+'" wirklich löschen?','Löschen',true)){await frakPost({aktion:'kategorie_loeschen',name:kd.dataset.katDel});loadFraktionen()}
+  if(fd&&await ask('Fraktion löschen','Fraktion "'+fd.dataset.frakDel+'" wirklich löschen?','Löschen',true)){await frakPost({aktion:'loeschen',name:fd.dataset.frakDel});loadFraktionen()}
+  if(fe){const f=frakDaten.fraktionen.find(x=>x.name===fe.dataset.frakEdit);if(!f)return;$('frakFormTitle').textContent='Fraktion bearbeiten: '+f.name;$('frakName').value=f.name;$('frakName').readOnly=true;$('frakKat').value=f.kategorie==='Andere Fraktionen'?'':f.kategorie;$('frakDiscord').value=f.discord;$('frakStandort').value=f.standort;$('frakInfos').value=f.weitere_infos;document.querySelectorAll('#frakLeitung input').forEach((i,n)=>i.value=f.leitung[n]?.name||'');window.scrollTo({top:$('frakName').getBoundingClientRect().top+scrollY-120,behavior:'smooth'})}
+ }catch(e){toast(e.message,true)}
+});
 $('teamlistReload').addEventListener('click',loadTeamliste);$('teamlistSaveRoles').addEventListener('click',saveTeamliste);$('teamlistSaveTasks').addEventListener('click',saveTeamliste);
 $('teamlistSearch').addEventListener('input',e=>{const q=e.target.value.trim().toLowerCase();document.querySelectorAll('#teamlistMembers .tm').forEach(el=>el.hidden=!el.dataset.search.includes(q))});$('teamlistSave').addEventListener('click',saveTeamliste);
 $('kuendigungReload').addEventListener('click',loadKuendigungen);
@@ -1968,7 +2015,7 @@ main{width:min(100%,1720px);padding:18px 16px 50px}
 </style>
 <script>
 (()=>{const nav=document.querySelector('nav.tabs');if(!nav)return;
-const kat=[['Allgemein',['overview','status','audit','servers']],['Mitglieder',['verify','bewerbungen','kuendigungen']],['Team',['teamliste','activity','teammeeting']],['Support & Schutz',['tickets','anti-raid']],['Community',['giveaways','ai-knowledge']],['Rechte',['role-permissions','website-permissions']]];
+const kat=[['Allgemein',['overview','status','audit','servers']],['Mitglieder',['verify','bewerbungen','kuendigungen','fraktionen']],['Team',['teamliste','activity','teammeeting']],['Support & Schutz',['tickets','anti-raid']],['Community',['giveaways','ai-knowledge']],['Rechte',['role-permissions','website-permissions']]];
 const gruppen=kat.map(([name,views])=>{const t=document.createElement('div');t.className='tabkat';t.textContent=name;const tabs=views.map(v=>nav.querySelector(`.tab[data-view="${v}"]`)).filter(Boolean);nav.append(t,...tabs);return[t,tabs]});
 const pruefen=()=>gruppen.forEach(([t,tabs])=>{const h=tabs.every(b=>b.hidden||b.style.display==='none');if(t.hidden!==h)t.hidden=h});
 new MutationObserver(pruefen).observe(nav,{subtree:true,attributes:true,attributeFilter:['hidden','style']});pruefen()})();
