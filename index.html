@@ -364,6 +364,7 @@ input,select,textarea{min-height:40px}
 <button class="tab" type="button" data-view="giveaways" data-permission="giveaways">🎉 Giveaways</button>
 <button class="tab" type="button" data-view="activity" data-permission="activity_view">📋 Activity-Check</button>
 <button class="tab" type="button" data-view="audit" data-permission="audit">🧾 Audit-Log</button>
+<button class="tab" type="button" data-view="undo" data-master-only hidden>↩️ Zurücksetzen</button>
 <button class="tab" type="button" data-view="teammeeting" data-permission="teammeeting">🗓️ Teammeeting</button>
 <button class="tab" type="button" data-view="role-permissions" data-permission="role_permissions">🔐 Rollenrechte</button>
 <button class="tab" type="button" data-view="website-permissions" data-permission="website_permissions">🌐 Webseitenrechte</button>
@@ -527,6 +528,7 @@ input,select,textarea{min-height:40px}
  </article>
 </section>
 
+<section class="view" id="view-undo"></section>
 <section class="view" id="view-audit">
  <article class="card">
   <div class="card-head"><div><h2>🧾 Audit-Log</h2><p>Alle Aktionen auf der Webseite und im Bot, egal von wem. Nur für den Bot-Entwickler sichtbar.</p></div><button class="btn" id="auditReload" type="button">↻ Aktualisieren</button></div>
@@ -1313,11 +1315,11 @@ $('tmCurrent').addEventListener('click',async e=>{
  try{const r=await api('/api/guilds/'+currentGuildId+'/teammeeting/aktion',{method:'POST',body:JSON.stringify(body)});toast(r.message||'Erledigt.');await loadTeammeeting()}catch(err){toast(err.message,true);b.disabled=false}
 });
 $('auditReload').addEventListener('click',loadAudit);
-const undoBox=document.createElement('div');undoBox.className='card';undoBox.hidden=true;$('view-audit').prepend(undoBox);
+const undoBox=document.createElement('div');undoBox.className='card';undoBox.hidden=true;$('view-undo').append(undoBox);
 const undoWert=v=>v===undefined?'(leer)':v===true?'an':v===false?'aus':esc(JSON.stringify(v).slice(0,160));
 async function loadUndo(){undoBox.hidden=!state.user?.is_master;if(undoBox.hidden)return;try{const l=await api('/api/aenderungen');undoBox.innerHTML='<h2>↩️ Änderungen zurücksetzen</h2>'+(l.map(e=>`<div style="margin:12px 0"><div class="row" style="justify-content:space-between;gap:10px"><span><b>${esc(e.titel)}</b> · ${esc(e.wer)} · ${new Date(e.zeit*1000).toLocaleString('de-DE')}</span>${e.zurueck?'<span class="note">zurückgesetzt</span>':`<button type="button" class="btn sm danger" data-undo="${e.id}">Zurücksetzen</button>`}</div>${e.teile.flatMap(t=>t.diff).slice(0,30).map(d=>`<div class="note">${esc(d.pfad.join(' › '))}: ${undoWert(d.alt)} → ${undoWert(d.neu)}</div>`).join('')}</div>`).join('')||'<div class="note">Noch keine Änderungen</div>')}catch(e){toast(e.message,true)}}
 undoBox.addEventListener('click',async ev=>{const b=ev.target.closest('[data-undo]');if(!b||!await ask('Zurücksetzen','Diese Änderung wirklich zurücksetzen?','Zurücksetzen',true))return;try{await api('/api/aenderungen',{method:'POST',body:JSON.stringify({id:b.dataset.undo})});toast('Zurückgesetzt');loadUndo();loadAudit()}catch(x){toast(x.message,true)}});
-$('auditReload').addEventListener('click',loadUndo);$('auditLimit').addEventListener('change',loadAudit);$('auditSearch').addEventListener('input',renderAudit);
+$('auditLimit').addEventListener('change',loadAudit);$('auditSearch').addEventListener('input',renderAudit);
 $('teammeetingReload').addEventListener('click',loadTeammeeting);$('teammeetingOn').addEventListener('click',()=>setTeammeeting(true));$('teammeetingOff').addEventListener('click',()=>setTeammeeting(false));
 $('tmSave').addEventListener('click',saveTeammeeting);$('tmCreate').addEventListener('click',createTeammeeting);
 async function loadGiveaways(){
@@ -1895,7 +1897,7 @@ function switchView(v){
  if(v==='teamliste')loadTeamliste();
  if(v==='giveaways')loadGiveaways();
  if(v==='activity')loadActivity();
- if(v==='audit'){loadAudit();loadUndo()}
+ if(v==='audit')loadAudit();if(v==='undo')loadUndo()
  if(v==='teammeeting')loadTeammeeting();
  if(v==='role-permissions')loadRolePermissions();
  if(v==='website-permissions')loadWebsitePermissions();
@@ -2085,7 +2087,7 @@ main{width:min(100%,1720px);padding:18px 16px 50px}
 </style>
 <script>
 (()=>{const nav=document.querySelector('nav.tabs');if(!nav)return;
-const kat=[['Allgemein',['overview','status','audit','servers']],['Mitglieder',['verify','bewerbungen','kuendigungen','fraktionen']],['Team',['teamliste','activity','teammeeting']],['Support & Schutz',['tickets','anti-raid']],['Community',['giveaways','ai-knowledge']],['Rechte',['role-permissions','website-permissions']]];
+const kat=[['Allgemein',['overview','status','audit','undo','servers']],['Mitglieder',['verify','bewerbungen','kuendigungen','fraktionen']],['Team',['teamliste','activity','teammeeting']],['Support & Schutz',['tickets','anti-raid']],['Community',['giveaways','ai-knowledge']],['Rechte',['role-permissions','website-permissions']]];
 const gruppen=kat.map(([name,views])=>{const t=document.createElement('div');t.className='tabkat';t.textContent=name;const tabs=views.map(v=>nav.querySelector(`.tab[data-view="${v}"]`)).filter(Boolean);nav.append(t,...tabs);return[t,tabs]});
 const pruefen=()=>gruppen.forEach(([t,tabs])=>{const h=tabs.every(b=>b.hidden||b.style.display==='none');if(t.hidden!==h)t.hidden=h});
 new MutationObserver(pruefen).observe(nav,{subtree:true,attributes:true,attributeFilter:['hidden','style']});pruefen()})();
@@ -2125,12 +2127,12 @@ q('#ichDel').onclick=()=>senden({});
 const box=document.createElement('article');box.className='card';box.innerHTML='<h2>👀 Wer ist auf der Webseite</h2><div id="besucher"></div>';vorlage.prepend(box);
 const liste=box.querySelector('#besucher');
 liste.insertAdjacentHTML('beforebegin','<div class="row" style="gap:8px;flex-wrap:wrap;margin-bottom:10px"><select id="sperrDauer"><option value="1">1 Stunde</option><option value="24">1 Tag</option><option value="168">7 Tage</option><option value="0">Dauerhaft</option></select><input id="sperrGrund" maxlength="200" placeholder="Grund für die Sperre (optional)" style="flex:1;min-width:200px"></div>');
-const besucher=async()=>{box.hidden=!state.user?.is_master;if(box.hidden)return;try{const d=await api('/api/besucher'),f=t=>new Date(t*1000).toLocaleString('de-DE'),da=new Set(),weg=new Set(d.gesperrt.map(g=>g.id));
+const besucher=async()=>{box.hidden=!state.user?.is_master;if(box.hidden)return;if(!liste.innerHTML)liste.textContent='Lädt …';try{const d=await api('/api/besucher'),f=t=>new Date(t*1000).toLocaleString('de-DE'),da=new Set(),weg=new Set((d.gesperrt=d.gesperrt||[]).map(g=>g.id));
 const knopf=(a,e,t,k='')=>`<button type="button" class="btn sm ${k}" data-aktion="${a}" data-id="${esc(e.id)}" data-name="${esc(e.name)}">${t}</button>`;
 const zeile=(inhalt,knoepfe)=>`<div class="row" style="gap:8px;justify-content:space-between;flex-wrap:wrap;margin:6px 0"><span>${inhalt}</span><span>${knoepfe}</span></div>`;
 const personen=d.liste.filter(e=>!da.has(e.id)&&da.add(e.id)&&!weg.has(e.id)).map(e=>{const an=d.jetzt-e.bis<=90;return zeile(`${an?'🟢':'⚪'} <b>${esc(e.name)}</b> · ${an?'online seit '+f(e.von):'zuletzt '+f(e.bis)}`,e.id===String(state.user.user_id)?'':(an?knopf('live',e,'👁️ Live')+' ':'')+knopf('raus',e,'Rauswerfen')+' '+knopf('sperren',e,'Sperren','danger'))}).join('');
 const sperren=d.gesperrt.map(g=>zeile(`⛔ <b>${esc(g.name)}</b> · ${esc(g.text.replace('Du bist ',''))}`,knopf('entsperren',g,'Entsperren'))).join('');
-liste.innerHTML=(personen||'Noch niemand')+(sperren?'<h3>Gesperrt</h3>'+sperren:'')}catch(e){}};
+liste.innerHTML=(personen||'Noch niemand')+(sperren?'<h3>Gesperrt</h3>'+sperren:'')}catch(e){liste.textContent='⚠️ Liste konnte nicht geladen werden: '+e.message}};
 liste.addEventListener('click',async ev=>{const b=ev.target.closest('[data-aktion]');if(!b)return;const{aktion,id,name}=b.dataset;if(aktion==='live')return liveAnsehen(id,name);const wort={raus:'Rauswerfen',sperren:'Sperren',entsperren:'Entsperren'}[aktion];if(!await ask(wort,name+' wirklich '+wort.toLowerCase()+'?',wort,aktion!=='entsperren'))return;try{await api('/api/besucher',{method:'POST',body:JSON.stringify({aktion,id,name,stunden:box.querySelector('#sperrDauer').value,grund:box.querySelector('#sperrGrund').value})});toast('Erledigt: '+name);besucher()}catch(x){toast(x.message,true)}});
 let gestartet=false;
 const puls=async()=>{if(!state.token||!state.user)return;try{await api('/api/ich/'+currentGuildId+'/anwesend',{method:'POST',body:'{}'})}catch(e){}if(state.user.is_master&&vorlage.classList.contains('active'))besucher();if(!gestartet){gestartet=true;const s=nav.querySelector(`.tab[data-view="${cfg.start}"]`);if(s&&!s.hidden&&cfg.start!=='overview')s.click()}};
@@ -2154,7 +2156,7 @@ box.addEventListener('change',e=>{const zeile=e.target.closest('.zp');if(!zeile)
 box.addEventListener('click',async e=>{if(e.target.dataset.weg!==undefined){liste.splice(e.target.closest('.zp').dataset.i,1);zeige()}else if(e.target.id==='zpNeu'){liste.push({name:'Neuer Check',an:true,einheit:'weeks',wert:1,tag:0,uhrzeit:'20:00',stunden:24,role_ids:[],channel_id:''});zeige()}else if(e.target.id==='zpSave'){try{liste=(await api('/api/zeitplaene/'+currentGuildId,{method:'POST',body:JSON.stringify({liste})})).liste;zeige();toast('Gespeichert')}catch(x){toast(x.message,true)}}});
 nav.querySelector('[data-view=activity]')?.addEventListener('click',laden);
 document.getElementById('guildSelect')?.addEventListener('change',()=>setTimeout(()=>{if(view.classList.contains('active'))laden()},500));
-document.querySelectorAll('section.view').forEach(s=>{if(['view-overview','view-ich','view-audit','view-website-permissions','view-role-permissions'].includes(s.id))return;const b=document.createElement('button');b.className='btn sm rechtelink';b.type='button';b.textContent='🔐 Rechte für diesen Bereich';b.onclick=()=>{const t=nav.querySelector('[data-view=website-permissions]');if(t&&!t.hidden)t.click()};s.prepend(b)});
+document.querySelectorAll('section.view').forEach(s=>{if(['view-overview','view-ich','view-audit','view-undo','view-website-permissions','view-role-permissions'].includes(s.id))return;const b=document.createElement('button');b.className='btn sm rechtelink';b.type='button';b.textContent='🔐 Rechte für diesen Bereich';b.onclick=()=>{const t=nav.querySelector('[data-view=website-permissions]');if(t&&!t.hidden)t.click()};s.prepend(b)});
 nav.addEventListener('click',()=>{const t=nav.querySelector('[data-view=website-permissions]');document.querySelectorAll('.rechtelink').forEach(b=>b.hidden=!t||t.hidden)})})();
 </script>
 <script>
@@ -2177,7 +2179,7 @@ teammeeting:['Hier schaltest du das Teammeeting ein oder aus, legst den Termin f
 'website-permissions':['Hier bestimmst du, was eine Discord-Rolle auf dieser Webseite sehen und tun darf.','„Tab sehen“ = die Person sieht den Bereich. „Bearbeiten und Aktionen ausführen“ = sie darf dort auch etwas ändern. Ohne Haken bei „Bearbeiten“ kann sie nur ansehen. Der Server prüft das bei jeder Aktion.'],
 servers:['Nur freigegebene Server dürfen den Bot behalten. Gib zuerst die Server-ID frei und lade den Bot danach über den Link ein. Nicht freigegebene Server verlässt der Bot sofort.'],
 'ai-knowledge':['Hier siehst du, wie viele der letzten 200 Nachrichten je KI-Kanal in der Wissensdatenbank verarbeitet wurden. Der Prozentwert zeigt nur die Abdeckung, nicht ob der Inhalt stimmt.']};
-const GRUPPEN=[['Allgemein',['overview','status','audit','servers']],['Mitglieder',['verify','bewerbungen','kuendigungen','fraktionen']],['Team',['teamliste','activity','teammeeting']],['Support & Schutz',['tickets','anti-raid']],['Community',['giveaways','ai-knowledge']],['Rechte',['role-permissions','website-permissions']]];
+const GRUPPEN=[['Allgemein',['overview','status','audit','undo','servers']],['Mitglieder',['verify','bewerbungen','kuendigungen','fraktionen']],['Team',['teamliste','activity','teammeeting']],['Support & Schutz',['tickets','anti-raid']],['Community',['giveaways','ai-knowledge']],['Rechte',['role-permissions','website-permissions']]];
 const nav=document.querySelector('nav.tabs');if(!nav)return;
 const lesen=k=>{try{return localStorage.getItem(k)}catch(e){return null}},schreiben=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
 for(const [view,zeilen] of Object.entries(HILFE)){
