@@ -2128,10 +2128,10 @@ liste.insertAdjacentHTML('beforebegin','<div class="row" style="gap:8px;flex-wra
 const besucher=async()=>{box.hidden=!state.user?.is_master;if(box.hidden)return;try{const d=await api('/api/besucher'),f=t=>new Date(t*1000).toLocaleString('de-DE'),da=new Set(),weg=new Set(d.gesperrt.map(g=>g.id));
 const knopf=(a,e,t,k='')=>`<button type="button" class="btn sm ${k}" data-aktion="${a}" data-id="${esc(e.id)}" data-name="${esc(e.name)}">${t}</button>`;
 const zeile=(inhalt,knoepfe)=>`<div class="row" style="gap:8px;justify-content:space-between;flex-wrap:wrap;margin:6px 0"><span>${inhalt}</span><span>${knoepfe}</span></div>`;
-const personen=d.liste.filter(e=>!da.has(e.id)&&da.add(e.id)&&!weg.has(e.id)).map(e=>{const an=d.jetzt-e.bis<=90;return zeile(`${an?'🟢':'⚪'} <b>${esc(e.name)}</b> · ${an?'online seit '+f(e.von):'zuletzt '+f(e.bis)}`,e.id===String(state.user.user_id)?'':knopf('raus',e,'Rauswerfen')+' '+knopf('sperren',e,'Sperren','danger'))}).join('');
+const personen=d.liste.filter(e=>!da.has(e.id)&&da.add(e.id)&&!weg.has(e.id)).map(e=>{const an=d.jetzt-e.bis<=90;return zeile(`${an?'🟢':'⚪'} <b>${esc(e.name)}</b> · ${an?'online seit '+f(e.von):'zuletzt '+f(e.bis)}`,e.id===String(state.user.user_id)?'':(an?knopf('live',e,'👁️ Live')+' ':'')+knopf('raus',e,'Rauswerfen')+' '+knopf('sperren',e,'Sperren','danger'))}).join('');
 const sperren=d.gesperrt.map(g=>zeile(`⛔ <b>${esc(g.name)}</b> · ${esc(g.text.replace('Du bist ',''))}`,knopf('entsperren',g,'Entsperren'))).join('');
 liste.innerHTML=(personen||'Noch niemand')+(sperren?'<h3>Gesperrt</h3>'+sperren:'')}catch(e){}};
-liste.addEventListener('click',async ev=>{const b=ev.target.closest('[data-aktion]');if(!b)return;const{aktion,id,name}=b.dataset,wort={raus:'Rauswerfen',sperren:'Sperren',entsperren:'Entsperren'}[aktion];if(!await ask(wort,name+' wirklich '+wort.toLowerCase()+'?',wort,aktion!=='entsperren'))return;try{await api('/api/besucher',{method:'POST',body:JSON.stringify({aktion,id,name,stunden:box.querySelector('#sperrDauer').value,grund:box.querySelector('#sperrGrund').value})});toast('Erledigt: '+name);besucher()}catch(x){toast(x.message,true)}});
+liste.addEventListener('click',async ev=>{const b=ev.target.closest('[data-aktion]');if(!b)return;const{aktion,id,name}=b.dataset;if(aktion==='live')return liveAnsehen(id,name);const wort={raus:'Rauswerfen',sperren:'Sperren',entsperren:'Entsperren'}[aktion];if(!await ask(wort,name+' wirklich '+wort.toLowerCase()+'?',wort,aktion!=='entsperren'))return;try{await api('/api/besucher',{method:'POST',body:JSON.stringify({aktion,id,name,stunden:box.querySelector('#sperrDauer').value,grund:box.querySelector('#sperrGrund').value})});toast('Erledigt: '+name);besucher()}catch(x){toast(x.message,true)}});
 let gestartet=false;
 const puls=async()=>{if(!state.token||!state.user)return;try{await api('/api/ich/'+currentGuildId+'/anwesend',{method:'POST',body:'{}'})}catch(e){}if(state.user.is_master&&vorlage.classList.contains('active'))besucher();if(!gestartet){gestartet=true;const s=nav.querySelector(`.tab[data-view="${cfg.start}"]`);if(s&&!s.hidden&&cfg.start!=='overview')s.click()}};
 nav.querySelector('[data-view=audit]')?.addEventListener('click',besucher);
@@ -2198,6 +2198,56 @@ for(const [name,views] of GRUPPEN){
 }
 const sync=()=>labels.forEach(([l,views])=>{l.hidden=!views.some(v=>{const t=nav.querySelector('.tab[data-view="'+v+'"]');return t&&!t.hidden&&!t.classList.contains('weg')})});
 new MutationObserver(sync).observe(nav,{attributes:true,subtree:true,attributeFilter:['hidden','class']});sync();
+})();
+</script>
+<script>
+// Live-Ansicht: zeigt nur diese Webseite, Eingaben in Passwortfeldern werden nie übertragen.
+(()=>{
+const hinweis=document.createElement('div');hinweis.id='liveHinweis';hinweis.hidden=true;
+hinweis.textContent='🔴 Der Entwickler sieht gerade live, was du auf dieser Webseite machst.';
+hinweis.style.cssText='position:fixed;left:50%;bottom:12px;transform:translateX(-50%);z-index:99999;background:#7f1d1d;color:#fff;padding:8px 14px;border-radius:999px;font-size:13px;max-width:92vw';
+document.body.append(hinweis);
+function bild(){
+ const kopie=document.body.cloneNode(true),sel='input,textarea,select',neu=kopie.querySelectorAll(sel);
+ document.body.querySelectorAll(sel).forEach((f,i)=>{const k=neu[i];if(!k)return;
+  if(f.type==='password'||f.type==='hidden'){k.removeAttribute('value');return}
+  if(f.type==='checkbox'||f.type==='radio')k.toggleAttribute('checked',f.checked);
+  else if(f.tagName==='TEXTAREA')k.textContent=f.value;
+  else if(f.tagName==='SELECT')[...k.options].forEach((o,n)=>o.toggleAttribute('selected',f.options[n].selected));
+  else if(f.type!=='file')k.setAttribute('value',f.value)});
+ kopie.querySelectorAll('script,style,iframe,#liveHinweis,.view:not(.active)').forEach(e=>e.remove());
+ return{html:kopie.innerHTML.slice(0,600000),klasse:document.body.className,w:innerWidth,h:innerHeight,y:scrollY}}
+async function senden(){
+ let aktiv=false;
+ if(state.token&&state.user)try{
+  aktiv=(await api('/api/ich/live',{method:'POST',body:JSON.stringify(hinweis.hidden?{}:bild())})).zuschauen;
+ }catch(e){}
+ const start=aktiv&&hinweis.hidden;hinweis.hidden=!aktiv;
+ setTimeout(senden,start?100:aktiv?1500:5000)}
+senden();
+
+window.liveAnsehen=(id,name)=>{
+ const d=document.createElement('dialog');
+ d.style.cssText='width:94vw;max-width:1400px;padding:12px;background:#11131a;color:#fff;border:1px solid #273040;border-radius:12px';
+ d.innerHTML='<div class="row" style="justify-content:space-between;gap:10px"><b></b><button type="button" class="btn sm">Schließen</button></div><p class="note">Verbinde …</p><div style="overflow:hidden"><iframe sandbox="allow-same-origin" style="border:0;transform-origin:0 0;pointer-events:none"></iframe></div>';
+ d.querySelector('b').textContent='👁️ Live: '+name;
+ document.body.append(d);d.showModal();
+ const f=d.querySelector('iframe'),info=d.querySelector('p');let offen=true,alt='';
+ d.querySelector('button').onclick=()=>d.close();
+ d.onclose=()=>{offen=false;d.remove()};
+ const holen=async()=>{if(!offen)return;try{
+  const b=(await api('/api/besucher/live?id='+encodeURIComponent(id))).bild;
+  if(!b)info.textContent='Warte auf Bild … (Person muss die Webseite offen haben)';
+  else{info.textContent='🔴 Live · Stand '+new Date(b.zeit*1000).toLocaleTimeString('de-DE');
+   const w=Number(b.w)||1200,hoch=Number(b.h)||800,s=Math.min(1,f.parentElement.clientWidth/w,innerHeight*.7/hoch);
+   f.style.width=w+'px';f.style.height=hoch+'px';f.style.transform='scale('+s+')';f.parentElement.style.height=hoch*s+'px';
+   const stile=[...document.head.querySelectorAll('style,link[rel=stylesheet]'),...document.body.querySelectorAll('style')].map(e=>e.outerHTML).join('');
+   const doc='<!doctype html><meta charset="utf-8">'+stile+'<body class="'+esc(b.klasse)+'">'+b.html;
+   const scroll=()=>f.contentWindow?.scrollTo(0,Number(b.y)||0);
+   if(doc!==alt){alt=doc;f.onload=scroll;f.srcdoc=doc}else scroll()}
+ }catch(e){info.textContent=e.message}
+ setTimeout(holen,1500)};
+ holen()};
 })();
 </script>
 </body>
