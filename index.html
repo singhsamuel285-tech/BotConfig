@@ -42,6 +42,15 @@
 .giveaway-list details p{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
 @media(max-width:600px){.giveaway-time-grid{grid-template-columns:1fr}.giveaway-winner-field{max-width:none}.giveaway-form-footer{align-items:stretch}.giveaway-form-footer>.btn{width:100%}}
 .view.nur-lesen button:not([id$="Reload"]){display:none!important}.view.nur-lesen input,.view.nur-lesen select,.view.nur-lesen textarea{pointer-events:none;opacity:.6}
+.kat-liste{display:flex;flex-direction:column;gap:6px;margin-top:10px}
+.kat-zeile{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:8px 10px;border:1px solid var(--line2);border-radius:10px;background:var(--panel2)}
+.kat-zeile.zieht{border-color:var(--green);box-shadow:0 8px 24px #0008}
+.kat-zeile b{flex:1;min-width:120px;overflow-wrap:anywhere}
+.kat-griff{border:0;background:none;color:var(--muted);font-size:20px;cursor:grab;touch-action:none;padding:4px 8px}
+.zieht .kat-griff{cursor:grabbing}
+.kat-platz{min-width:20px;text-align:center;font-weight:800;color:var(--muted)}
+.kat-knoepfe{display:flex;gap:5px;flex-wrap:wrap;margin-left:auto}
+.kat-knoepfe .btn:disabled{opacity:.3;cursor:default}
 </style>
 <style>
 :root{color-scheme:dark;--bg:#07090d;--panel:#0f1318;--panel2:#151a22;--panel3:#1b212b;--line:#262d38;--line2:#343d4b;--text:#f3f5fb;--muted:#9aa3b2;--green:#4ade80;--green2:#16a34a;--purple:#c084fc;--purple2:#7e22ce;--danger:#f87171;--warn:#fbbf24;--blue:#60a5fa;font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
@@ -271,6 +280,25 @@ kbd{position:absolute;right:11px;top:50%;transform:translateY(-50%);font-size:10
 @media(max-width:860px){.stats{grid-template-columns:repeat(3,minmax(0,1fr))}.presence{grid-template-columns:repeat(2,minmax(0,1fr))}.grid2{grid-template-columns:1fr}}
 @media(max-width:640px){.item{grid-template-columns:auto auto minmax(0,1fr)}.item .acts{grid-column:1/-1;justify-content:stretch}.item .acts .btn{flex:1}.activity{flex-direction:column}.head{padding:18px}.conn span{display:none}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}kbd{display:none}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+<style>
+.hilfe{margin:0 0 14px;padding:12px 16px;border:1px solid #2f4a63;border-left:4px solid var(--blue,#60a5fa);border-radius:12px;background:#0e1824;font-size:13px;line-height:1.6;color:#cfd8e6}
+.hilfe summary{cursor:pointer;font-weight:800;color:#dbe7f5;list-style:none}
+.hilfe summary::-webkit-details-marker{display:none}
+.hilfe summary::after{content:"ausblenden";float:right;font-size:11px;font-weight:600;color:var(--muted)}
+.hilfe:not([open]) summary::after{content:"anzeigen"}
+.hilfe ol,.hilfe ul{margin:8px 0 0 18px;padding:0}.hilfe li{margin:3px 0}
+.tab-gruppe{display:none;font-size:10px;font-weight:800;letter-spacing:1.6px;text-transform:uppercase;color:var(--muted);padding:12px 6px 4px}
+.panel.open>.tabs .tab-gruppe{display:block}
+body.tabsoben .tab-gruppe{display:none!important}
+.tab-gruppe[hidden]{display:none!important}
+@media(max-width:760px){.panel.open>.tabs .tab-gruppe{grid-column:1/-1}}
+.btn:focus-visible,.tab:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+.tile{transition:border-color .15s}.tile:hover{border-color:#3d4a5c}
+.card-head h2{font-size:20px;letter-spacing:-.2px}.card-head p{color:var(--muted);font-size:13px;line-height:1.55;max-width:760px}
+.empty{padding:22px;text-align:center;color:var(--muted);border:1px dashed var(--line2);border-radius:12px}
+input,select,textarea{min-height:40px}
+.btn.danger:hover{filter:brightness(1.15)}
 </style>
 </head>
 <body class="login">
@@ -599,8 +627,8 @@ kbd{position:absolute;right:11px;top:50%;transform:translateY(-50%);font-size:10
 <section class="view" id="view-fraktionen">
  <article class="card">
   <div class="card-head"><div><h2>🔰 Fraktionen</h2><p>Hier geht alles wie bei den Befehlen: Kategorien anlegen, Fraktionen hinzufügen, bearbeiten und löschen. Die Fraktionsliste in Discord aktualisiert sich danach von selbst.</p></div><button class="btn" id="frakReload" type="button">↻ Aktualisieren</button></div>
-  <div class="tile" style="display:block"><b>Kategorien</b><p class="note">Nur hier angelegte Kategorien kannst du bei Fraktionen auswählen. Rang 10 steht ganz oben, 1 ganz unten.</p><div id="frakKats"></div>
-   <div class="row" style="gap:8px;flex-wrap:wrap;margin-top:10px"><input id="frakKatName" maxlength="60" placeholder="Neue Kategorie" style="flex:1;min-width:180px"><select id="frakKatRang"></select><button class="btn primary" id="frakKatSave" type="button">Kategorie speichern</button></div></div>
+  <div class="tile" style="display:block"><b>Kategorien</b><p class="note">So wie die Liste hier steht, steht sie auch in Discord. Zum Verschieben am ⠿ ziehen oder die Pfeile benutzen. Gespeichert wird sofort.</p><div id="frakKats" class="kat-liste"></div>
+   <div class="row" style="gap:8px;flex-wrap:wrap;margin-top:10px"><input id="frakKatName" maxlength="60" placeholder="Neue Kategorie" style="flex:1;min-width:180px"><select id="frakKatPos" aria-label="Position der neuen Kategorie"></select><button class="btn primary" id="frakKatSave" type="button">Kategorie hinzufügen</button></div></div>
   <div class="tile" style="display:block;margin-top:12px"><b id="frakFormTitle">Neue Fraktion</b>
    <div class="row" style="gap:8px;flex-wrap:wrap;margin-top:8px"><input id="frakName" maxlength="80" placeholder="Name der Fraktion" style="flex:1;min-width:200px"><select id="frakKat"></select></div>
    <div id="frakLeitung" class="row" style="gap:8px;flex-wrap:wrap;margin-top:8px"></div>
@@ -1879,22 +1907,64 @@ const frakApi='/api/guilds/';
 const frakPost=async d=>{await api(frakApi+currentGuildId+'/fraktionen',{method:'POST',body:JSON.stringify(d)})};
 function frakLeer(){$('frakFormTitle').textContent='Neue Fraktion';$('frakName').value='';$('frakName').readOnly=false;$('frakKat').value='';['frakDiscord','frakStandort','frakInfos'].forEach(i=>$(i).value='');document.querySelectorAll('#frakLeitung input').forEach(i=>i.value='')}
 function frakLeitungWert(i){const t=i.value.trim();const m=frakDaten.mitglieder.find(x=>x.name===t||x.id===t);return m?m.id:''}
+function frakKatZeichnen(){
+ const k=frakDaten.kategorien;
+ $('frakKats').innerHTML=k.map(x=>`<div class="kat-zeile" data-kat="${esc(x.name)}"><button type="button" class="kat-griff" aria-label="${esc(x.name)} ziehen">⠿</button><span class="kat-platz"></span><b>${esc(x.name)}</b><span class="kat-knoepfe"><button type="button" class="btn sm" data-kat-move="top" title="Ganz nach oben">⤒</button><button type="button" class="btn sm" data-kat-move="up" title="Eins nach oben">↑</button><button type="button" class="btn sm" data-kat-move="down" title="Eins nach unten">↓</button><button type="button" class="btn sm" data-kat-move="bottom" title="Ganz nach unten">⤓</button>${x.fest?'':`<button type="button" class="btn sm danger" data-kat-del="${esc(x.name)}">Löschen</button>`}</span></div>`).join('');
+ frakKatStand();
+}
+function frakKatStand(){
+ const z=[...$('frakKats').children];
+ z.forEach((el,i)=>{el.querySelector('.kat-platz').textContent=i+1;el.querySelectorAll('[data-kat-move]').forEach(b=>b.disabled=['top','up'].includes(b.dataset.katMove)?i===0:i===z.length-1)});
+ const vorher=$('frakKatPos').value;
+ $('frakKatPos').innerHTML='<option value="">Position: unten</option><option value="1">Ganz oben</option>'+z.slice(0,-1).map((el,i)=>`<option value="${i+2}">Unter ${esc(el.dataset.kat)}</option>`).join('')+(z.length?`<option value="${z.length+1}">Ganz unten</option>`:'');
+ $('frakKatPos').value=vorher;
+}
+let frakKatKette=Promise.resolve();
+function frakKatSpeichern(){
+ const namen=[...$('frakKats').children].map(el=>el.dataset.kat);
+ if(namen.join('\n')===frakDaten.kategorien.map(k=>k.name).join('\n'))return;
+ frakDaten.kategorien=namen.map(n=>frakDaten.kategorien.find(k=>k.name===n));
+ frakKatStand();
+ const guild=currentGuildId;
+ frakKatKette=frakKatKette.then(async()=>{try{await api(frakApi+guild+'/fraktionen',{method:'POST',body:JSON.stringify({aktion:'kategorien_reihenfolge',reihenfolge:namen})});toast('Reihenfolge gespeichert.')}catch(e){toast(e.message,true);loadFraktionen()}});
+}
+$('frakKats').addEventListener('click',e=>{
+ const b=e.target.closest('[data-kat-move]');if(!b)return;
+ const z=b.closest('.kat-zeile'),liste=$('frakKats'),r=b.dataset.katMove;
+ if(r==='top')liste.prepend(z);
+ else if(r==='bottom')liste.append(z);
+ else if(r==='up'&&z.previousElementSibling)z.previousElementSibling.before(z);
+ else if(r==='down'&&z.nextElementSibling)z.nextElementSibling.after(z);
+ frakKatSpeichern();
+});
+$('frakKats').addEventListener('pointerdown',e=>{
+ const griff=e.target.closest('.kat-griff');if(!griff||e.button!==0)return;
+ e.preventDefault();
+ const z=griff.closest('.kat-zeile'),liste=$('frakKats');
+ z.classList.add('zieht');
+ const bewegen=ev=>{
+  const ziel=[...liste.children].filter(el=>el!==z).find(el=>{const r=el.getBoundingClientRect();return ev.clientY<r.top+r.height/2});
+  if(ziel){if(z.nextElementSibling!==ziel)liste.insertBefore(z,ziel)}else if(liste.lastElementChild!==z)liste.append(z);
+  if(ev.clientY<90)window.scrollBy(0,-12);else if(ev.clientY>window.innerHeight-60)window.scrollBy(0,12);
+ };
+ const ende=()=>{z.classList.remove('zieht');window.removeEventListener('pointermove',bewegen);window.removeEventListener('pointerup',ende);window.removeEventListener('pointercancel',ende);if(z.isConnected)frakKatSpeichern()};
+ window.addEventListener('pointermove',bewegen);window.addEventListener('pointerup',ende);window.addEventListener('pointercancel',ende);
+});
 async function loadFraktionen(){
  $('frakListe2').innerHTML=loadingHtml();
  try{
   frakDaten=await api(frakApi+currentGuildId+'/fraktionen');
-  $('frakKatRang').innerHTML=[10,9,8,7,6,5,4,3,2,1].map(n=>`<option value="${n}">Rang ${n}</option>`).join('');
   $('frakKat').innerHTML='<option value="">Andere Fraktionen (Standard)</option>'+frakDaten.kategorien.filter(k=>!k.fest).map(k=>`<option value="${esc(k.name)}">${esc(k.name)}</option>`).join('');
   $('frakMitglieder').innerHTML=frakDaten.mitglieder.map(m=>`<option value="${esc(m.name)}"></option>`).join('');
   if(!$('frakLeitung').children.length)$('frakLeitung').innerHTML=[1,2,3,4,5].map(n=>`<input list="frakMitglieder" placeholder="Leitung ${n}" style="flex:1;min-width:160px">`).join('');
-  $('frakKats').innerHTML=frakDaten.kategorien.map(k=>`<div class="row" style="justify-content:space-between;gap:8px;margin:4px 0"><span>🔰 <b>${esc(k.name)}</b>${k.rang?' · Rang '+k.rang:''}</span>${k.fest?'<span class="note">Standard</span>':`<button type="button" class="btn sm danger" data-kat-del="${esc(k.name)}">Löschen</button>`}</div>`).join('');
+  frakKatZeichnen();
   $('frakListe2').innerHTML=frakDaten.fraktionen.map(f=>`<div class="tile" style="display:block;margin-bottom:8px"><div class="row" style="justify-content:space-between;gap:8px;flex-wrap:wrap"><b>${f.leitung.length?'✅':'➖'} ${esc(f.name)}</b><span><button type="button" class="btn sm" data-frak-edit="${esc(f.name)}">Bearbeiten</button> <button type="button" class="btn sm danger" data-frak-del="${esc(f.name)}">Löschen</button></span></div><div class="note">🔰 ${esc(f.kategorie||frakDaten.standard)} · 👑 ${f.leitung.length?esc(f.leitung.map(l=>l.name).join(', ')):'Noch nicht besetzt'}${f.discord?' · 🎮 '+esc(f.discord):''}${f.standort?' · 📍 '+esc(f.standort):''}</div></div>`).join('')||emptyHtml('Noch keine Fraktionen.');
  }catch(e){toast(e.message,true);$('frakListe2').innerHTML=emptyHtml('Konnte nicht geladen werden.',true)}
 }
 $('frakReload').addEventListener('click',loadFraktionen);
 $('frakNeu').addEventListener('click',frakLeer);
 $('frakListe').addEventListener('click',async()=>{try{await frakPost({aktion:'liste_aktualisieren'});toast('Liste in Discord aktualisiert.')}catch(e){toast(e.message,true)}});
-$('frakKatSave').addEventListener('click',async()=>{try{await frakPost({aktion:'kategorie_speichern',name:$('frakKatName').value,rang:$('frakKatRang').value});$('frakKatName').value='';toast('Kategorie gespeichert.');loadFraktionen()}catch(e){toast(e.message,true)}});
+$('frakKatSave').addEventListener('click',async()=>{try{await frakKatKette;await frakPost({aktion:'kategorie_speichern',name:$('frakKatName').value,position:$('frakKatPos').value});$('frakKatName').value='';$('frakKatPos').value='';toast('Kategorie gespeichert.');loadFraktionen()}catch(e){toast(e.message,true)}});
 $('frakSave').addEventListener('click',async()=>{try{await frakPost({aktion:'speichern',name:$('frakName').value,kategorie:$('frakKat').value,leitung:[...document.querySelectorAll('#frakLeitung input')].map(frakLeitungWert).filter(Boolean),discord:$('frakDiscord').value,standort:$('frakStandort').value,weitere_infos:$('frakInfos').value});toast('Fraktion gespeichert.');frakLeer();loadFraktionen()}catch(e){toast(e.message,true)}});
 $('view-fraktionen').addEventListener('click',async ev=>{
  const kd=ev.target.closest('[data-kat-del]'),fe=ev.target.closest('[data-frak-edit]'),fd=ev.target.closest('[data-frak-del]');
@@ -2086,6 +2156,49 @@ nav.querySelector('[data-view=activity]')?.addEventListener('click',laden);
 document.getElementById('guildSelect')?.addEventListener('change',()=>setTimeout(()=>{if(view.classList.contains('active'))laden()},500));
 document.querySelectorAll('section.view').forEach(s=>{if(['view-overview','view-ich','view-audit','view-website-permissions','view-role-permissions'].includes(s.id))return;const b=document.createElement('button');b.className='btn sm rechtelink';b.type='button';b.textContent='🔐 Rechte für diesen Bereich';b.onclick=()=>{const t=nav.querySelector('[data-view=website-permissions]');if(t&&!t.hidden)t.click()};s.prepend(b)});
 nav.addEventListener('click',()=>{const t=nav.querySelector('[data-view=website-permissions]');document.querySelectorAll('.rechtelink').forEach(b=>b.hidden=!t||t.hidden)})})();
+</script>
+<script>
+(function(){
+const HILFE={
+overview:['Das ist deine Startseite. Hier siehst du auf einen Blick, ob der Bot läuft, wie schnell er antwortet und wie viele Leute verifiziert sind.'],
+verify:['Hier verwaltest du die Verifizierung: Personen autorisieren, Verify entfernen, „Kein-Verify“ zurücksetzen oder das Panel per DM senden.','Das geht für einzelne Personen oder für mehrere gleichzeitig. Mit der Suche findest du jemanden schnell.'],
+status:['Hier änderst du den echten Online-Status des Bots in Discord, nicht nur die Anzeige hier auf der Seite.'],
+tickets:['Hier verwaltest du das Ticket-System an einem Ort: Tickets, Panel, Kategorien, Supportrollen und private Transkripte.'],
+'anti-raid':['Hier stellst du die Anti-Raid-Ausnahmen ein. Du wählst einfach Discord-Namen und Rollennamen aus. Die IDs speichert die Seite im Hintergrund selbst.'],
+bewerbungen:['Hier siehst du alle eingerichteten Rollen und den aktuellen Bewerbungsstatus für jede davon.'],
+kuendigungen:['Hier erstellst du ein Kündigungsschreiben. Die ausgewählten Personen bekommen die Unterschriftsanfrage per Discord-DM.'],
+fraktionen:['So geht es: 1. Kategorie anlegen und in die gewünschte Reihenfolge schieben. 2. Fraktion mit Name, Kategorie und Leitung speichern. 3. Die Liste in Discord aktualisiert sich danach von selbst.','Eine Fraktion steht in der Liste, sobald eine Leitung eingetragen ist. Ohne Kategorie landet sie unter „Andere Fraktionen“.'],
+teamliste:['So geht es: 1. Rollen anhaken und speichern. 2. Aufgaben je Rolle eintragen. 3. Eine Person anklicken, Profil ausfüllen und speichern.'],
+giveaways:['Hier planst du Giveaways, siehst die Teilnehmer und verwaltest die Gewinner.'],
+activity:['Der Activity-Check fragt das Team regelmäßig, ob alle noch aktiv sind. Intervall, Zeitpunkt, Frist, Erinnerung und Nachricht stellst du hier selbst ein.','Wer nicht innerhalb der Frist per Button bestätigt, wird (wenn aktiviert) automatisch verwarnt.'],
+audit:['Das Audit-Log zeigt Aktionen auf der Webseite und im Bot: wer, wann und was.','Im Kasten „Änderungen zurücksetzen“ kannst du Einstellungen mit einem Klick auf den alten Wert zurückstellen. Darunter siehst du, wer gerade auf der Webseite ist.'],
+teammeeting:['Hier schaltest du das Teammeeting ein oder aus, legst den Termin fest, setzt es manuell an, verschiebst es, erinnerst alle und siehst die Antworten.'],
+'role-permissions':['Hier legst du fest, welche Discord-Rollen welche Module und Befehle benutzen dürfen. Hat jemand mehrere Rollen, zählen sie zusammen.','„Standard“ heißt: keine eigene Regel für diesen Eintrag. „Erlaubt“ und „Gesperrt“ überschreiben das.'],
+'website-permissions':['Hier bestimmst du, was eine Discord-Rolle auf dieser Webseite sehen und tun darf.','„Tab sehen“ = die Person sieht den Bereich. „Bearbeiten und Aktionen ausführen“ = sie darf dort auch etwas ändern. Ohne Haken bei „Bearbeiten“ kann sie nur ansehen. Der Server prüft das bei jeder Aktion.'],
+servers:['Nur freigegebene Server dürfen den Bot behalten. Gib zuerst die Server-ID frei und lade den Bot danach über den Link ein. Nicht freigegebene Server verlässt der Bot sofort.'],
+'ai-knowledge':['Hier siehst du, wie viele der letzten 200 Nachrichten je KI-Kanal in der Wissensdatenbank verarbeitet wurden. Der Prozentwert zeigt nur die Abdeckung, nicht ob der Inhalt stimmt.']};
+const GRUPPEN=[['Allgemein',['overview','status','audit','servers']],['Mitglieder',['verify','bewerbungen','kuendigungen','fraktionen']],['Team',['teamliste','activity','teammeeting']],['Support & Schutz',['tickets','anti-raid']],['Community',['giveaways','ai-knowledge']],['Rechte',['role-permissions','website-permissions']]];
+const nav=document.querySelector('nav.tabs');if(!nav)return;
+const lesen=k=>{try{return localStorage.getItem(k)}catch(e){return null}},schreiben=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+for(const [view,zeilen] of Object.entries(HILFE)){
+ const sec=document.getElementById('view-'+view);if(!sec||sec.querySelector('.hilfe'))continue;
+ const d=document.createElement('details');d.className='hilfe';d.dataset.view=view;
+ d.open=lesen('hilfe_'+view)!=='zu';
+ d.innerHTML='<summary>ℹ️ Was kann ich hier tun?</summary>'+zeilen.map(z=>'<p style="margin:8px 0 0">'+z+'</p>').join('');
+ d.addEventListener('toggle',()=>schreiben('hilfe_'+view,d.open?'auf':'zu'));
+ sec.insertBefore(d,sec.firstChild);
+}
+let marke=null;const labels=[];
+for(const [name,views] of GRUPPEN){
+ const l=document.createElement('div');l.className='tab-gruppe';l.textContent=name;labels.push([l,views]);
+ nav.insertBefore(l,marke?marke.nextSibling:nav.firstChild);marke=l;
+ let letzter=l;
+ for(const v of views){const t=nav.querySelector('.tab[data-view="'+v+'"]');if(t){nav.insertBefore(t,letzter.nextSibling);letzter=t}}
+ marke=letzter;
+}
+const sync=()=>labels.forEach(([l,views])=>{l.hidden=!views.some(v=>{const t=nav.querySelector('.tab[data-view="'+v+'"]');return t&&!t.hidden&&!t.classList.contains('weg')})});
+new MutationObserver(sync).observe(nav,{attributes:true,subtree:true,attributeFilter:['hidden','class']});sync();
+})();
 </script>
 </body>
 </html>
