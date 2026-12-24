@@ -2350,8 +2350,8 @@ body.login .fx{opacity:1}
 #xLoad span{width:min(70vw,360px);height:14px;margin-top:18px;border-radius:99px;border:2px solid #f4c55c;overflow:hidden}
 #xLoad span i{display:block;height:100%;width:0;background:repeating-linear-gradient(-45deg,#c1121f 0 10px,#f7faff 10px 20px);animation:xbar 4.2s linear forwards}
 .xKeks{position:fixed;left:0;bottom:70px;width:84px;padding:0;border:0;background:none;z-index:9996;cursor:pointer;animation:xroll 7s linear both}
-.xKeks svg{display:block}.xKeks span{position:absolute;inset:0;display:grid;place-items:center;font-size:34px}
-@keyframes xroll{from{transform:translateX(-90px) rotate(0)}to{transform:translateX(100vw) rotate(720deg)}}
+.xKeks svg{display:block}.xKeks{container-type:inline-size}.xKeks span{position:absolute;inset:0;display:grid;place-items:center;font-size:40cqw}
+@keyframes xroll{from{transform:translateX(-160px) rotate(0)}to{transform:translateX(100vw) rotate(720deg)}}
 @keyframes xbar{to{width:100%}}
 @keyframes xblink{0%,100%{opacity:1}50%{opacity:.3}}
 @keyframes xfly{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
@@ -2497,16 +2497,17 @@ const seePill=()=>{pill.hidden=!(total()||state.user?.is_master)};
 setInterval(paintPill,1000);
 pill.onclick=()=>{if(g.win||g.s>=GIFT_AFTER){show();return}if(!g.keks||box)return;box=document.createElement('div');box.id='xGift';box.innerHTML=`<div class="xCard"><p>Dein Guthaben</p><strong>${euro(total())}</strong>${sumLine()}<p><b>${esc(state.user?.username||'')}</b></p><button type="button">Schließen</button></div>`;document.body.append(box);box.querySelector('button').onclick=close};
 const roll=()=>{if(document.hidden||document.getElementById('xGift')||document.querySelector('.xKeks'))return false;
-for(let i=0;i<6;i++){const k=document.createElement('button');k.style.bottom=(40+Math.random()*innerHeight*.6)+'px';k.style.animationDelay=(i*.7)+'s';k.type='button';k.className='xKeks';k.setAttribute('aria-label','Keks mit Geschenk fangen');k.innerHTML=keks()+'<span>🎁</span>';document.body.append(k);
-setTimeout(()=>k.remove(),7100+i*700);
-k.onclick=()=>{document.querySelectorAll('.xKeks').forEach(x=>x.remove());if(document.getElementById('xGift'))return;init();play('bite');
-const won=(1+Math.floor(Math.random()*10))*1000;g.keks+=won;keep();paintPill();
+const t=Math.random()**2,dur=5+Math.random()*4;
+const k=document.createElement('button');k.style.bottom=(40+Math.random()*innerHeight*.6)+'px';k.style.width=(48+t*102)+'px';k.style.animationDuration=dur+'s';k.type='button';k.className='xKeks';k.setAttribute('aria-label','Keks mit Geschenk fangen');k.innerHTML=keks()+'<span>🎁</span>';document.body.append(k);
+setTimeout(()=>k.remove(),dur*1000+100);
+k.onclick=()=>{k.remove();if(document.getElementById('xGift'))return;init();play('bite');
+const won=(1+Math.round(t*9))*1000;g.keks+=won;keep();paintPill();
 const d=document.createElement('div');d.id='xGift';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');
 d.innerHTML=`<div class="xCard"><p>Keks gefangen! Du hast gewonnen</p><strong>${euro(won)}</strong><p>Geld in Notruf Emden</p>${sumLine()}<p><b>${esc(state.user?.username||'')}</b><br>${new Date().toLocaleString('de-DE',{dateStyle:'short',timeStyle:'short'})}</p><small>Mach jetzt einen Screenshot und schick ihn mir.</small><button type="button">Schließen</button></div>`;
-document.body.append(d);d.querySelector('button').onclick=()=>d.remove()}}
+document.body.append(d);d.querySelector('button').onclick=()=>d.remove()};
 return true};
-const planRoll=ms=>setTimeout(()=>planRoll(roll()?(3+Math.random()*2)*60000:30000),ms);
-planRoll((1+Math.random())*60000);
+const planRoll=ms=>setTimeout(()=>planRoll(roll()?30000+Math.random()*30000:10000),ms);
+planRoll(20000);
 paintPill();
 setInterval(()=>{if(document.hidden||loading||g.win||g.s>=GIFT_AFTER)return;g.s++;keep();paintPill();if(g.s>=GIFT_AFTER)show()},1000);
 })();
