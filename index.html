@@ -2476,30 +2476,33 @@ const watch=(id,fn)=>{const el=document.getElementById(id);if(!el)return;let was
 watch('toast',el=>play(el.classList.contains('error')?'error':'success'));
 watch('modal',()=>play('modal'));
 const GIFT_AFTER=180;
-let g={s:0,win:0,when:''};
+let g={s:0,win:0,when:'',keks:0};
 try{g=Object.assign(g,JSON.parse(localStorage.getItem('xmas_gift')||'{}'))}catch(e){}
 const keep=()=>{try{localStorage.setItem('xmas_gift',JSON.stringify(g))}catch(e){}};
 const euro=n=>n.toLocaleString('de-DE')+' €';
+const total=()=>g.win+g.keks;
+const sumLine=()=>`<p>Geschenk ${euro(g.win)} + Kekse ${euro(g.keks)}<br><b>Gesamt: ${euro(total())}</b></p>`;
 const draw1=()=>{const v=Array.from({length:19},(_,i)=>10000+i*5000);let r=Math.random()*190;for(let i=0;i<19;i++){r-=19-i;if(r<0)return v[i]}return v[0]};
 const pill=document.createElement('button');pill.type='button';pill.id='xPill';document.body.append(pill);
 let box=null;
 const close=()=>{box.remove();box=null};
-const reveal=()=>{box.innerHTML=`<div class="xCard"><p>Du hast gewonnen</p><strong>${euro(g.win)}</strong><p>Geld in Notruf Emden</p><p><b>${esc(state.user?.username||'')}</b><br>${g.when||''}</p><small>Mach einen Screenshot und schick ihn mir, um das Geld zu bekommen.</small><button type="button">Schließen</button></div>`;box.querySelector('button').onclick=close};
+const reveal=()=>{box.innerHTML=`<div class="xCard"><p>Du hast gewonnen</p><strong>${euro(total())}</strong><p>Geld in Notruf Emden</p>${sumLine()}<p><b>${esc(state.user?.username||'')}</b><br>${g.when||''}</p><small>Mach einen Screenshot und schick ihn mir, um das Geld zu bekommen.</small><button type="button">Schließen</button></div>`;box.querySelector('button').onclick=close};
 const show=()=>{if(box)return;box=document.createElement('div');box.id='xGift';box.setAttribute('role','dialog');box.setAttribute('aria-modal','true');document.body.append(box);
 if(g.win){reveal();return}
 box.innerHTML='<button type="button" class="xBox" aria-label="Geschenk öffnen"><span>🎁</span>Tippe zum Öffnen</button>';play('chime');
 const btn=box.querySelector('button');btn.focus();
 btn.onclick=()=>{btn.disabled=true;btn.classList.add('auf');init();play('rustle');setTimeout(()=>{g.win=draw1();g.when=new Date().toLocaleString('de-DE',{dateStyle:'short',timeStyle:'short'});keep();paintPill();reveal();play('success');for(let i=0;i<40;i++){const c=document.createElement('em');c.textContent=['🍪','⭐','❄️','🎄'][i%4];c.style.left=Math.random()*100+'%';c.style.animationDelay=Math.random()+'s';box.append(c)}},800)}};
-const paintPill=()=>{const r=Math.max(0,GIFT_AFTER-g.s);pill.textContent=g.win?'🎁 '+euro(g.win):r?`🎁 Geschenk in ${Math.floor(r/60)}:${String(r%60).padStart(2,'0')}`:'🎁 Geschenk öffnen';pill.classList.toggle('bereit',!r&&!g.win);seePill()};
-const seePill=()=>{pill.hidden=!(g.win||state.user?.is_master)};
-setInterval(seePill,1000);
-pill.onclick=()=>{if(g.win||g.s>=GIFT_AFTER)show()};
+const paintPill=()=>{const r=Math.max(0,GIFT_AFTER-g.s),dev=state.user?.is_master,sum=total()?'💰 '+euro(total()):'';pill.textContent=g.win||!dev?sum:(r?`🎁 Geschenk in ${Math.floor(r/60)}:${String(r%60).padStart(2,'0')}`:'🎁 Geschenk öffnen')+(sum&&' · '+sum);pill.classList.toggle('bereit',!!dev&&!r&&!g.win);seePill()};
+const seePill=()=>{pill.hidden=!(total()||state.user?.is_master)};
+setInterval(paintPill,1000);
+pill.onclick=()=>{if(g.win||g.s>=GIFT_AFTER){show();return}if(!g.keks||box)return;box=document.createElement('div');box.id='xGift';box.innerHTML=`<div class="xCard"><p>Dein Guthaben</p><strong>${euro(total())}</strong>${sumLine()}<p><b>${esc(state.user?.username||'')}</b></p><button type="button">Schließen</button></div>`;document.body.append(box);box.querySelector('button').onclick=close};
 const roll=()=>{if(document.hidden||document.getElementById('xGift')||document.querySelector('.xKeks'))return false;
 for(let i=0;i<6;i++){const k=document.createElement('button');k.style.bottom=(40+Math.random()*innerHeight*.6)+'px';k.style.animationDelay=(i*.7)+'s';k.type='button';k.className='xKeks';k.setAttribute('aria-label','Keks mit Geschenk fangen');k.innerHTML=keks()+'<span>🎁</span>';document.body.append(k);
 setTimeout(()=>k.remove(),7100+i*700);
 k.onclick=()=>{document.querySelectorAll('.xKeks').forEach(x=>x.remove());if(document.getElementById('xGift'))return;init();play('bite');
+const won=(1+Math.floor(Math.random()*10))*1000;g.keks+=won;keep();paintPill();
 const d=document.createElement('div');d.id='xGift';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');
-d.innerHTML=`<div class="xCard"><p>Keks gefangen! Du hast gewonnen</p><strong>${euro((1+Math.floor(Math.random()*10))*1000)}</strong><p>Geld in Notruf Emden</p><p><b>${esc(state.user?.username||'')}</b><br>${new Date().toLocaleString('de-DE',{dateStyle:'short',timeStyle:'short'})}</p><small>Mach jetzt einen Screenshot und schick ihn mir.</small><button type="button">Schließen</button></div>`;
+d.innerHTML=`<div class="xCard"><p>Keks gefangen! Du hast gewonnen</p><strong>${euro(won)}</strong><p>Geld in Notruf Emden</p>${sumLine()}<p><b>${esc(state.user?.username||'')}</b><br>${new Date().toLocaleString('de-DE',{dateStyle:'short',timeStyle:'short'})}</p><small>Mach jetzt einen Screenshot und schick ihn mir.</small><button type="button">Schließen</button></div>`;
 document.body.append(d);d.querySelector('button').onclick=()=>d.remove()}}
 return true};
 const planRoll=ms=>setTimeout(()=>planRoll(roll()?(3+Math.random()*2)*60000:30000),ms);
