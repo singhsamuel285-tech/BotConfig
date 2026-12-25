@@ -2209,6 +2209,9 @@ const hinweis=document.createElement('div');hinweis.id='liveHinweis';hinweis.hid
 hinweis.textContent='🔴 Der Entwickler sieht gerade live, was du auf dieser Webseite machst.';
 hinweis.style.cssText='position:fixed;left:50%;bottom:12px;transform:translateX(-50%);z-index:99999;background:#7f1d1d;color:#fff;padding:8px 14px;border-radius:999px;font-size:13px;max-width:92vw';
 document.body.append(hinweis);
+let maus=null;
+addEventListener('pointermove',e=>{maus=[e.clientX,e.clientY]},{passive:true});
+addEventListener('pointerdown',e=>{maus=[e.clientX,e.clientY]},{passive:true});
 function bild(){
  const kopie=document.body.cloneNode(true),sel='input,textarea,select',neu=kopie.querySelectorAll(sel);
  document.body.querySelectorAll(sel).forEach((f,i)=>{const k=neu[i];if(!k)return;
@@ -2218,15 +2221,26 @@ function bild(){
   else if(f.tagName==='SELECT')[...k.options].forEach((o,n)=>o.toggleAttribute('selected',f.options[n].selected));
   else if(f.type!=='file')k.setAttribute('value',f.value)});
  kopie.querySelectorAll('script,style,iframe,#liveHinweis,.view:not(.active)').forEach(e=>e.remove());
- return{html:kopie.innerHTML.slice(0,600000),klasse:document.body.className,w:innerWidth,h:innerHeight,y:scrollY}}
+ if(maus){const c=document.createElement('div');c.style.cssText='position:fixed;left:'+(maus[0]-9)+'px;top:'+(maus[1]-9)+'px;width:18px;height:18px;border-radius:50%;background:#ef4444aa;border:2px solid #fff;z-index:2147483647;transition:left .4s linear,top .4s linear';kopie.append(c)}
+  return{html:kopie.innerHTML.slice(0,600000),klasse:document.body.className,w:innerWidth,h:innerHeight,y:scrollY}}
 async function senden(){
  let aktiv=false;
  if(state.token&&state.user)try{
   aktiv=(await api('/api/ich/live',{method:'POST',body:JSON.stringify(hinweis.hidden?{}:bild())})).zuschauen;
  }catch(e){}
  const start=aktiv&&hinweis.hidden;hinweis.hidden=!aktiv;
- setTimeout(senden,start?100:aktiv?1500:5000)}
+ setTimeout(senden,start?100:aktiv?400:5000)}
 senden();
+
+function angleichen(a,b){
+  const doc=a.ownerDocument;
+  if(a.nodeName!==b.nodeName){a.replaceWith(doc.importNode(b,true));return}
+  if(a.nodeType!==1){if(a.nodeValue!==b.nodeValue)a.nodeValue=b.nodeValue;return}
+  for(const x of [...a.attributes])if(!b.hasAttribute(x.name))a.removeAttribute(x.name);
+  for(const x of b.attributes)if(a.getAttribute(x.name)!==x.value)a.setAttribute(x.name,x.value);
+  const alte=[...a.childNodes],neue=[...b.childNodes];
+  neue.forEach((n,i)=>alte[i]?angleichen(alte[i],n):a.append(doc.importNode(n,true)));
+  alte.slice(neue.length).forEach(n=>n.remove())}
 
 window.liveAnsehen=(id,name)=>{
  const d=document.createElement('dialog');
@@ -2234,7 +2248,10 @@ window.liveAnsehen=(id,name)=>{
  d.innerHTML='<div class="row" style="justify-content:space-between;gap:10px"><b></b><button type="button" class="btn sm">Schließen</button></div><p class="note">Verbinde …</p><div style="overflow:hidden"><iframe sandbox="allow-same-origin" style="border:0;transform-origin:0 0;pointer-events:none"></iframe></div>';
  d.querySelector('b').textContent='👁️ Live: '+name;
  document.body.append(d);d.showModal();
- const f=d.querySelector('iframe'),info=d.querySelector('p');let offen=true,alt='';
+ const f=d.querySelector('iframe'),info=d.querySelector('p');let offen=true,alt='',gestartet=false,bereit=false,zuletzt=null;
+  const zeigen=()=>{if(!bereit)return;const b=zuletzt,doc=f.contentDocument;
+   if(b.html+b.klasse!==alt){alt=b.html+b.klasse;const neu=new DOMParser().parseFromString('<body>'+b.html,'text/html').body;neu.className=b.klasse;angleichen(doc.body,neu)}
+   f.contentWindow.scrollTo({top:Number(b.y)||0,behavior:'smooth'})};
  d.querySelector('button').onclick=()=>d.close();
  d.onclose=()=>{offen=false;d.remove()};
  const holen=async()=>{if(!offen)return;try{
@@ -2245,10 +2262,11 @@ window.liveAnsehen=(id,name)=>{
    f.style.width=w+'px';f.style.height=hoch+'px';f.style.transform='scale('+s+')';f.parentElement.style.height=hoch*s+'px';
    const stile=[...document.head.querySelectorAll('style,link[rel=stylesheet]'),...document.body.querySelectorAll('style')].map(e=>e.outerHTML).join('');
    const doc='<!doctype html><meta charset="utf-8">'+stile+'<body class="'+esc(b.klasse)+'">'+b.html;
-   const scroll=()=>f.contentWindow?.scrollTo(0,Number(b.y)||0);
-   if(doc!==alt){alt=doc;f.onload=scroll;f.srcdoc=doc}else scroll()}
+       zuletzt=b;
+    if(!gestartet){gestartet=true;f.onload=()=>{bereit=true;zeigen()};f.srcdoc='<!doctype html><meta charset="utf-8">'+stile+'<body>'}
+    else zeigen()}
  }catch(e){info.textContent=e.message}
- setTimeout(holen,1500)};
+ setTimeout(holen,400)};
  holen()};
 })();
 </script>
@@ -2500,12 +2518,12 @@ const seePill=()=>{pill.hidden=!(total()||state.user?.is_master)};
 setInterval(paintPill,1000);
 pill.onclick=()=>{if(g.win||(g.s>=GIFT_AFTER&&!over()&&!full())){show();return}if(!g.keks||box)return;box=document.createElement('div');box.id='xGift';box.innerHTML=`<div class="xCard"><p>Dein Guthaben</p><strong>${euro(total())}</strong>${sumLine()}<p><b>${esc(state.user?.username||'')}</b></p><button type="button">Schließen</button></div>`;document.body.append(box);box.querySelector('button').onclick=close};
 const roll=()=>{if(over()||full()||document.hidden||document.getElementById('xGift')||document.querySelector('.xKeks'))return false;
-const t=Math.random()**2,dur=5+Math.random()*4;
+const t=1-Math.random()**2,dur=2.2+t*6.8;
 const k=document.createElement('button');k.style.bottom=(40+Math.random()*innerHeight*.6)+'px';k.style.width=(48+t*102)+'px';k.style.animationDuration=dur+'s';k.type='button';k.className='xKeks';k.setAttribute('aria-label','Keks mit Geschenk fangen');k.innerHTML=keks()+'<span>🎁</span>';document.body.append(k);
 setTimeout(()=>k.remove(),dur*1000+100);
 k.onclick=()=>{k.remove();if(document.getElementById('xGift'))return;init();play('bite');
 if(over()||full())return;
-const won=Math.min(MAX-total(),total()>25000?(1+Math.floor(Math.random()*5))*100:(1+Math.round(t*9))*1000);g.keks+=won;keep();paintPill();
+const won=Math.min(MAX-total(),total()>25000?(1+Math.round((1-t)*4))*100:(1+Math.round((1-t)*9))*1000);g.keks+=won;keep();paintPill();
 const d=document.createElement('div');d.id='xGift';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');
 d.innerHTML=`<div class="xCard"><p>Keks gefangen! Du hast gewonnen</p><strong>${euro(won)}</strong><p>Geld in Notruf Emden</p>${sumLine()}<p><b>${esc(state.user?.username||'')}</b><br>${new Date().toLocaleString('de-DE',{dateStyle:'short',timeStyle:'short'})}</p><small>Mach jetzt einen Screenshot und schick ihn mir.</small><button type="button">Schließen</button></div>`;
 document.body.append(d);d.querySelector('button').onclick=()=>d.remove()};
