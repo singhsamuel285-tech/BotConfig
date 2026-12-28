@@ -2498,13 +2498,13 @@ let g={s:0,win:0,when:'',keks:0};
 try{g=Object.assign(g,JSON.parse(localStorage.getItem('xmas_gift')||'{}'))}catch(e){}
 const keep=()=>{try{localStorage.setItem('xmas_gift',JSON.stringify(g))}catch(e){}};
 const euro=n=>n.toLocaleString('de-DE')+' €';
-const DAY=50000,MAX=100000,END=new Date(2026,11,29).getTime();
+const DAY=50000,MAX=100000,END=new Date('2026-12-28T14:20:00+01:00').getTime();
 const total=()=>g.win+g.keks;
 const over=()=>Date.now()>=END,heute=()=>new Date().toLocaleDateString('de-DE');
 const fresh=()=>{if(g.day!==heute()){g.today=g.day?0:Math.min(total(),DAY);g.day=heute();keep()}};
 const room=()=>{fresh();return Math.max(0,Math.min(DAY-g.today,MAX-total()))},full=()=>room()<=0;
 g.win=Math.min(g.win,DAY);g.keks=Math.min(g.keks,MAX-g.win);
-const sumLine=()=>`<p>Geschenk ${euro(g.win)} + Kekse ${euro(g.keks)}<br><b>Gesamt: ${euro(total())}</b><br><small>Aktion bis 28.12.2026</small></p>`;
+const sumLine=()=>`<p>Geschenk ${euro(g.win)} + Kekse ${euro(g.keks)}<br><b>Gesamt: ${euro(total())}</b><br><small>Aktion bis 28.12.2026, 14:20 Uhr</small></p>`;
 const draw1=()=>{let r=Math.random()*45;for(let i=0;i<9;i++){r-=9-i;if(r<0)return 10000+i*5000}return 10000};
 const pill=document.createElement('button');pill.type='button';pill.id='xPill';document.body.append(pill);
 let box=null;
@@ -2541,7 +2541,7 @@ setInterval(()=>{if(document.hidden||loading||over()||full()||g.win)return;if(g.
 </template>
 <script>
 (()=>{
-const end=new Date('2027-01-03T00:00:00+01:00').getTime();
+const end=new Date('2026-12-28T14:20:00+01:00').getTime();
 const tpl=document.getElementById('xmas-tpl');
 if(Date.now()<end){
 document.title=document.title.replace('🔰','🎄');
