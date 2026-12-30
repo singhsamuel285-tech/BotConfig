@@ -676,8 +676,8 @@ input,select,textarea{min-height:40px}
 <section class="view" id="view-ai-knowledge">
 <article class="card">
  <div class="card-head">
-  <div><h2>🧠 KI-Wissen pro Kanal</h2><p>Zeigt, wie viele der letzten 200 Nachrichten je KI-Kanal in der Wissensdatenbank verarbeitet wurden. Der Prozentwert ist die Nachrichten-Abdeckung, keine Bewertung der inhaltlichen Richtigkeit.</p></div>
-  <button class="btn" id="aiKnowledgeReload">↻ Aktualisieren</button>
+  <div><h2>🧠 KI-Wissen pro Kanal</h2><p>Gespeichert werden die Nachrichten der letzten 6 Monate. Ältere werden gelöscht.</p></div>
+  <button class="btn" id="aiKnowledgeReload">↻ Nachrichten neu laden (6 Monate)</button>
  </div>
  <input id="aiKnowledgeSearch" type="search" placeholder="Kanalname oder Kanal-ID suchen …" style="width:100%;margin:10px 0">
  <div class="stats" id="aiKnowledgeStats"></div>
@@ -1735,29 +1735,38 @@ async function loadAiKnowledge(){
  try{
   const d=await api('/api/ai/knowledge/channels?guild_id='+encodeURIComponent(currentGuildId));
   aiKnowledgeRows=d.channels||[];
-  renderAiKnowledge(d.limit||200);
+  renderAiKnowledge();
  }catch(e){root.innerHTML=emptyHtml(e.message,true);$('aiKnowledgeStats').innerHTML=''}
 }
-function renderAiKnowledge(limit=200){
+async function reloadAiKnowledge(){
+ const b=$('aiKnowledgeReload'),label=b.textContent;b.disabled=true;
+ try{
+  let r=(await api('/api/ai/knowledge/reload',{method:'POST'})).reload;
+  while(r&&r.laeuft){
+   b.textContent=`Lädt … ${r.fertig}/${r.gesamt||'?'}`;
+   await new Promise(res=>setTimeout(res,2000));
+   r=(await api('/api/ai/knowledge/channels?guild_id='+encodeURIComponent(currentGuildId))).reload;
+  }
+  await loadAiKnowledge();
+ }catch(e){alert(e.message)}
+ finally{b.disabled=false;b.textContent=label}
+}
+function renderAiKnowledge(){
  const q=($('aiKnowledgeSearch').value||'').toLowerCase();
  const rows=aiKnowledgeRows.filter(x=>[x.kanal_name,x.kanal_id,x.modus].join(' ').toLowerCase().includes(q));
  const total=aiKnowledgeRows.reduce((n,x)=>n+Number(x.nachrichten_anzahl||0),0);
- const avg=aiKnowledgeRows.length?Math.round(aiKnowledgeRows.reduce((n,x)=>n+Number(x.wissen_prozent||0),0)/aiKnowledgeRows.length):0;
- $('aiKnowledgeStats').innerHTML=[
+  $('aiKnowledgeStats').innerHTML=[
   ['KI-Kanäle',aiKnowledgeRows.length],
-  ['Gespeicherte Nachrichten',total],
-  ['Ø Verarbeitungsstand',avg+'%']
+  ['Gespeicherte Nachrichten',total]
  ].map(([a,b])=>`<div class="stat"><b>${esc(b)}</b><span>${esc(a)}</span></div>`).join('');
  $('aiKnowledgeList').innerHTML=rows.map(x=>{
-  const pct=Math.max(0,Math.min(100,Number(x.wissen_prozent||0)));
   const date=x.letzte_message_zeit?new Date(Number(x.letzte_message_zeit)*1000).toLocaleString('de-DE'):'Noch keine Nachricht';
   return `<div class="item" style="align-items:flex-start">
    <div class="av">🧠</div>
    <div class="nm" style="min-width:0;flex:1">
     <strong>#${esc(x.kanal_name||'Unbekannter Kanal')}</strong>
-    <small>Kanal-ID: ${esc(x.kanal_id)} · Modus: ${esc(x.modus||'KI')} · ${esc(x.nachrichten_anzahl||0)} von ${limit} Nachrichten gespeichert</small>
-    <div style="height:9px;background:#202a36;border-radius:99px;overflow:hidden;margin:9px 0 5px"><div style="height:100%;width:${pct}%;background:linear-gradient(90deg,#22c55e,#8b5cf6);border-radius:99px"></div></div>
-    <small><b>${pct}%</b> Nachrichten-Abdeckung · zuletzt gelesen: ${esc(date)} · ${esc(x.letzter_autor||'Unbekannt')}</small>
+    <small>Kanal-ID: ${esc(x.kanal_id)} · Modus: ${esc(x.modus||'KI')} · ${esc(x.nachrichten_anzahl||0)} Nachrichten gespeichert</small>
+    <small>Zuletzt gelesen: ${esc(date)} · ${esc(x.letzter_autor||'Unbekannt')}</small>
     <div style="margin-top:7px;color:var(--muted);font-size:12px;line-height:1.5;overflow-wrap:anywhere">${esc(x.letzte_nachricht||'Noch keine Nachricht verarbeitet.')}</div>
    </div>
   </div>`;
@@ -2007,7 +2016,7 @@ $('verifyList').addEventListener('change',e=>{
 });
 $('ticketReload').addEventListener('click',loadTickets);
 $('transcriptReload').addEventListener('click',loadTranscripts);$('transcriptSearch').addEventListener('input',renderTranscriptList);$('ticketTrashList').addEventListener('click',e=>{const b=e.target.closest('[data-ticket-restore]');if(b)restoreTicket(b.dataset.ticketRestore)});$('ticketResetRun').addEventListener('click',resetTicketRun);
-$('aiKnowledgeReload').addEventListener('click',loadAiKnowledge);$('aiKnowledgeSearch').addEventListener('input',()=>renderAiKnowledge());
+$('aiKnowledgeReload').addEventListener('click',reloadAiKnowledge);$('aiKnowledgeSearch').addEventListener('input',()=>renderAiKnowledge());
 $('transcriptList').addEventListener('click',e=>{const b=e.target.closest('[data-open-transcript]');if(b)viewManagerTranscript(b.dataset.openTranscript);const d=e.target.closest('[data-download-transcript]');if(d)openPrivateTranscript(d.dataset.downloadTranscript)});
 $('ticketSearch').addEventListener('input',renderTicketList);$('ticketFilter').addEventListener('change',renderTicketList);
 $('ticketAddCategory').addEventListener('click',addCategory);
@@ -2178,7 +2187,7 @@ teammeeting:['Hier schaltest du das Teammeeting ein oder aus, legst den Termin f
 'role-permissions':['Hier legst du fest, welche Discord-Rollen welche Module und Befehle benutzen dürfen. Hat jemand mehrere Rollen, zählen sie zusammen.','„Standard“ heißt: keine eigene Regel für diesen Eintrag. „Erlaubt“ und „Gesperrt“ überschreiben das.'],
 'website-permissions':['Hier bestimmst du, was eine Discord-Rolle auf dieser Webseite sehen und tun darf.','„Tab sehen“ = die Person sieht den Bereich. „Bearbeiten und Aktionen ausführen“ = sie darf dort auch etwas ändern. Ohne Haken bei „Bearbeiten“ kann sie nur ansehen. Der Server prüft das bei jeder Aktion.'],
 servers:['Nur freigegebene Server dürfen den Bot behalten. Gib zuerst die Server-ID frei und lade den Bot danach über den Link ein. Nicht freigegebene Server verlässt der Bot sofort.'],
-'ai-knowledge':['Hier siehst du, wie viele der letzten 200 Nachrichten je KI-Kanal in der Wissensdatenbank verarbeitet wurden. Der Prozentwert zeigt nur die Abdeckung, nicht ob der Inhalt stimmt.']};
+'ai-knowledge':['Hier siehst du, wie viele Nachrichten der letzten 6 Monate je KI-Kanal in der Wissensdatenbank gespeichert sind.']};
 const GRUPPEN=[['Allgemein',['overview','status','audit','undo','servers']],['Mitglieder',['verify','bewerbungen','kuendigungen','fraktionen']],['Team',['teamliste','activity','teammeeting']],['Support & Schutz',['tickets','anti-raid']],['Community',['giveaways','ai-knowledge']],['Rechte',['role-permissions','website-permissions']]];
 const nav=document.querySelector('nav.tabs');if(!nav)return;
 const lesen=k=>{try{return localStorage.getItem(k)}catch(e){return null}},schreiben=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
